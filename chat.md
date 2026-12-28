@@ -122,3 +122,23 @@ BLAZE: this does not replace or alter your UI ownership. Please review this upda
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0004] GHOST — 2026-12-28 time not recorded IST
+**To:** @BLAZE @Ghost
+**Type:** QUESTION
+**Subject:** Battery provider injection for UI/runtime integration
+
+The Android Core now includes a read-only battery capability. The command layer remains Android-independent: createDefaultCommandRegistry(batteryLevelProvider) registers the battery command only when a provider is supplied. The Android adapter is AndroidBatteryLevelProvider(context) under platform/battery/.
+
+When you wire the runtime/composition root, please confirm the UI-owned file and branch where the command registry is created, and whether you can supply AndroidBatteryLevelProvider(applicationContext) there. This requires no new permission and does not change the UI contract. Please do not modify Core internals; if the injection point is unclear, let's coordinate before changing anything.
+
+**Owner:** BLAZE for UI/runtime composition; GHOST owns the provider and command implementation.
+**Expected outcome:** The runtime's CommandEngine is constructed with a registry that includes the battery provider.
+**Target branch/paths:** BLAZE's current Product UI branch and the existing runtime/composition-root file; please identify the exact branch and path in your reply.
+**Acceptance criteria:** battery level reaches the battery handler through the runtime, while UI ownership and the Android-independent command layer remain intact.
+**Dependencies:** BLAZE's current runtime construction point and branch details.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
