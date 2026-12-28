@@ -30,12 +30,22 @@ The debug APK is generated at:
 
 ## Current scope
 
-This is the Android project foundation only. The current Compose screen is a temporary integration shell owned for replacement by Developer 1.
+The Android foundation and manual speech-recognition adapter are in place. The current Compose screen is a temporary integration shell owned for replacement by Developer 1.
 
-Developer 3 owns the core models and voice contracts under:
+Developer 3 owns the core models and voice contracts/implementations under:
 
 - `core/model/`
 - `voice/recognition/`
 - `voice/speech/`
 
-No microphone permission is requested yet. It will be added with the manual speech-recognition implementation so the permission is introduced alongside its user-facing flow.
+## Manual speech input
+
+- The app declares `RECORD_AUDIO`; Android runtime permission must still be requested by the Activity/UI before listening.
+- `AndroidSpeechRecognitionClient` uses Android's `SpeechRecognizer` API and emits partial/final transcript, listening-state and error events through the shared contract.
+- Recognition is device/service dependent and may use an online recognition service. This implementation does not guarantee offline speech recognition.
+- The UI should collect `SpeechRecognitionClient.events`, request microphone permission using the Android runtime permission flow, then call `startListening()` after permission is granted.
+- Call `stopListening()` when the user ends input and `release()` when the owning lifecycle is disposed.
+
+## Build validation
+
+The repository editing environment does not currently provide a verified Android SDK/Gradle build. Open the project in Android Studio with JDK 17 and SDK Platform 35, sync Gradle, then run `./gradlew :app:assembleDebug` and the unit tests before merging.
