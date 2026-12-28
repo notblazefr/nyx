@@ -6,9 +6,9 @@ NYX is developed by three collaborators in one GitHub repository. Use GitHub as 
 
 Give each developer a clear primary ownership area. These assignments are the recommended split; the team can swap roles based on skills, but keep one clear owner for each area.
 
-### Developer 1 — Android UI and user experience
+### Developer 1 — Kotlin Android UI and user experience
 
-**Owns:** the Android presentation layer.
+**Owns:** the Android presentation layer, implemented in Kotlin with Jetpack Compose.
 
 - Build the NYX home screen using Kotlin and Jetpack Compose.
 - Create the theme, colors, typography, reusable UI components and animations.
@@ -23,9 +23,9 @@ Give each developer a clear primary ownership area. These assignments are the re
 
 ### Developer 2 — AI, backend and cloud services
 
-**Owns:** the server and online intelligence layer.
+**Owns:** the separate server and online intelligence layer. The Android APK remains a Kotlin application; Developer 2's Python code runs on the backend, not inside the APK.
 
-- Set up the planned Python + FastAPI backend.
+- Set up the separate Python + FastAPI backend (not part of the Android APK).
 - Define and document request/response API contracts with Developer 3.
 - Integrate the selected cloud AI provider.
 - Implement validation, timeouts, rate limits and safe error handling.
@@ -37,9 +37,9 @@ Give each developer a clear primary ownership area. These assignments are the re
 
 **Coordinate with:** Developer 3 on API models and routing; Developer 1 on response states and user-facing errors.
 
-### Developer 3 — Android core, voice and device integration
+### Developer 3 — Kotlin Android core, voice and device integration
 
-**Owns:** the Android logic that connects user input to actions.
+**Owns:** the Kotlin Android logic that connects user input to actions. All Android app source and device integration code must be Kotlin.
 
 - Set up the Android app foundation and app architecture with the team.
 - Implement microphone permission and tap-to-talk flow.
