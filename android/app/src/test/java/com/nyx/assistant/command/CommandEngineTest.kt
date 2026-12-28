@@ -21,6 +21,18 @@ class CommandEngineTest {
     }
 
     @Test
+    fun defaultRegistryDispatchesBatteryWhenProviderIsSupplied() = runBlocking {
+        val engine = CommandEngine(
+            DefaultCommandParser(),
+            createDefaultCommandRegistry(BatteryLevelProvider { 74 })
+        )
+
+        val result = engine.execute("battery level")
+
+        assertEquals(CoreResult.Success("Your battery is at 74 percent."), result)
+    }
+
+    @Test
     fun rejectsUnknownCommand() = runBlocking {
         val engine = CommandEngine(DefaultCommandParser(), CommandRegistry(emptyList()))
 
