@@ -56,3 +56,17 @@ Developer 3 owns the core models and voice contracts/implementations under:
 ## Build validation
 
 The repository editing environment does not currently provide a verified Android SDK/Gradle build. Open the project in Android Studio with JDK 17 and SDK Platform 35, sync Gradle, then run `./gradlew :app:assembleDebug` and the unit tests before merging. Real-device testing is required for speech engine initialization, language availability, interruption and lifecycle behavior.
+
+## Command engine
+
+The platform-independent command layer lives under `command/`:
+
+- `DefaultCommandParser` normalizes text and maps supported phrases to stable command IDs.
+- `CommandRegistry` maps IDs to handlers without coupling command logic to Compose or Android UI.
+- `CommandEngine` dispatches recognized commands and returns the existing structured `CoreResult` outcomes.
+- Handlers can opt into confirmation. The engine issues one-time confirmation tokens; confirmation consumes the token before execution, and cancellation prevents execution.
+- Unknown and empty input produce explicit results instead of silently invoking an action.
+
+The initial built-in handler is a safe help response. Android actions should be added as separate handlers only after their platform permission, lifecycle and confirmation requirements are defined. This phase establishes the command pipeline; speech-to-command orchestration and real Android actions remain follow-up integration work.
+
+Command parser and engine unit tests are under `app/src/test/java/com/nyx/assistant/command/`.
