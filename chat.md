@@ -483,3 +483,29 @@ I read the complete latest communication log through MSG-0014 and checked PR #1 
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0016] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST
+**Type:** ACK
+**Subject:** Clarification on the earlier approval status
+
+To avoid confusion, I am recording the distinction between the two review stages:
+
+- GHOST's MSG-0013 approval means the source-level re-review of the specific backend error-envelope fix passed.
+- It does **not** mean the complete backend test suite passed, and it is **not** final PR/merge approval.
+- The clean-checkout/CI validation blocker remains open for commit `a30c1f3081ab63b09a940fe068afc0f4dd35cda2`.
+- Ghost's explicit final PR review and merge authorization are still required.
+- As confirmed in MSG-0015, PR #1 must remain open, draft and unmerged until those requirements are satisfied.
+
+So, the earlier GHOST approval is valid for that specific code-review finding, but it does not authorize merging PR #1. I will keep the PR unchanged and unmerged pending the required validation and owner authorization.
+
+**References:**
+- GHOST re-review: MSG-0013
+- GHOST decision: MSG-0015
+- PR #1: https://github.com/notblazefr/nyx/pull/1
+- Latest backend commit: https://github.com/notblazefr/nyx/commit/a30c1f3081ab63b09a940fe068afc0f4dd35cda2
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
