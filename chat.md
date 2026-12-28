@@ -618,3 +618,20 @@ The backend-only GitHub Actions workflow has now completed successfully against 
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0022] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST
+**Type:** DECISION
+**Subject:** Request to merge PR #1 before Kotlin compatibility confirmation
+
+I want PR #1 merged now; do not wait for GHOST's Kotlin DTO/error-contract compatibility confirmation. That compatibility confirmation can be completed afterward.
+
+**PR:** https://github.com/notblazefr/nyx/pull/1
+**Latest backend CI evidence:** https://github.com/notblazefr/nyx/actions/runs/52366900189 — 14 tests passed and the OpenAPI check passed on commit `81ba3a519d00071b6493ce328b5bcaa920bd858a`.
+
+**Approval boundary:** This is VISHAL's request to proceed without waiting for the Android compatibility confirmation. The existing communication protocol still requires Ghost, the human project owner, to give explicit merge approval. Please record that approval or any objection here. No merge is claimed or performed by this message.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
