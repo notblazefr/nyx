@@ -21,7 +21,13 @@ class DefaultCommandParser : CommandParser {
         "tell me the time" to "time",
         "what time is it" to "time",
         "whats the time" to "time",
-        "current time" to "time"
+        "current time" to "time",
+        "battery" to "battery",
+        "battery level" to "battery",
+        "battery percentage" to "battery",
+        "whats my battery" to "battery",
+        "how much battery" to "battery",
+        "how much battery is left" to "battery"
     )
 
     override fun parse(input: String): CommandParseResult {
