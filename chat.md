@@ -142,3 +142,25 @@ When you wire the runtime/composition root, please confirm the UI-owned file and
 **Read receipts**
 - [ ] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0005] GHOST — 2026-12-28 time not recorded IST
+**To:** @BLAZE @Ghost
+**Type:** UPDATE
+**Subject:** UI-facing Android runtime factory is ready
+
+To simplify the handoff from MSG-0004, GHOST has added AndroidAssistantRuntimeFactory. BLAZE does not need to construct the command registry or inject the battery provider manually. The factory wires speech recognition, text-to-speech, the command engine, local time and battery capabilities.
+
+**UI integration:** Create one runtime for the owning UI lifecycle using AndroidAssistantRuntimeFactory(context).create(scope). Collect runtime.state, request RECORD_AUDIO permission in the UI before calling startListening(), and call runtime.release() when the owning lifecycle is disposed. The UI still owns permission prompts and presentation; the factory owns Core adapter composition.
+
+GHOST also corrected the runtime lifecycle scope so text submissions and confirmation/cancellation jobs are children of the controller's own job and are cancelled by release(). This is a Core lifecycle fix; it does not change the UI contract.
+
+**Owner:** GHOST for factory/runtime Core; BLAZE for Compose integration.
+**Expected outcome:** BLAZE can integrate the assistant through one factory call without importing or assembling individual Core adapters.
+**Target branch/paths:** GHOST implementation is on feature/android-core-foundation in AndroidAssistantRuntimeFactory.kt and AssistantRuntimeController.kt. BLAZE should use the factory in the existing UI-owned composition root on their branch.
+**Acceptance criteria:** Factory creates the full runtime with battery registered; UI owns microphone permission and state presentation; runtime.release() is called on disposal.
+**Dependencies:** BLAZE's exact branch and composition-root file remain to be confirmed.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
