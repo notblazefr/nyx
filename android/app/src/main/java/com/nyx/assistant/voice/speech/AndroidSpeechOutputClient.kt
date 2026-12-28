@@ -31,16 +31,19 @@ class AndroidSpeechOutputClient(context: Context) : SpeechOutputClient {
             return
         }
 
-        val initialized = withContext(Dispatchers.Main.immediate) {
-            if (released) return@withContext false
-            val pending = initialization ?: CompletableDeferred<Boolean>().also { deferred ->
-                initialization = deferred
-                textToSpeech = TextToSpeech(appContext) { status ->
-                    deferred.complete(status == TextToSpeech.SUCCESS)
+        val pendingInitialization = withContext(Dispatchers.Main.immediate) {
+            if (released) {
+                CompletableDeferred(false)
+            } else {
+                initialization ?: CompletableDeferred<Boolean>().also { deferred ->
+                    initialization = deferred
+                    textToSpeech = TextToSpeech(appContext) { status ->
+                        deferred.complete(status == TextToSpeech.SUCCESS)
+                    }
                 }
             }
-            pending
-        }.await()
+        }
+        val initialized = pendingInitialization.await()
 
         if (!initialized) {
             emitError("Android text-to-speech could not initialize.")
@@ -85,9 +88,7 @@ class AndroidSpeechOutputClient(context: Context) : SpeechOutputClient {
                 }
 
                 override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                    if (interrupted) {
-                        mutableEvents.tryEmit(SpeechOutputEvent.Completed)
-                    }
+                    mutableEvents.tryEmit(SpeechOutputEvent.Stopped)
                 }
             })
 
