@@ -2,7 +2,7 @@
 
 ## What is NYX?
 
-NYX is a native Android personal voice assistant inspired by the idea of J.A.R.V.I.S. The goal is to let a user interact with their phone through natural voice commands and an AI-powered conversational interface.
+NYX is a native Android personal voice assistant inspired by the idea of J.A.R.V.I.S. The Android application and installable APK will be developed in **Kotlin**. The goal is to let a user interact with their phone through natural voice commands and an AI-powered conversational interface.
 
 The project is being developed from the ground up by a team of three. The repository is the shared source of truth for code, architecture decisions, tasks and documentation.
 
@@ -23,7 +23,7 @@ The project is being developed from the ground up by a team of three. The reposi
 | Product name | NYX |
 | Target platform | Android |
 | App approach | Native Android |
-| Primary language | Kotlin |
+| Android APK language | Kotlin (the Android application is written in Kotlin) |
 | UI toolkit | Jetpack Compose |
 | Activation | Microphone button and wake word |
 | Intelligence | Hybrid: local commands plus cloud AI |
@@ -68,7 +68,8 @@ NYX will not attempt to bypass Android security or permission boundaries. Some o
 
 | Layer | Planned technology |
 |---|---|
-| Android app | Kotlin |
+| Android APK / app source | Kotlin |
+| Android build system | Gradle (Kotlin DSL is preferred for build scripts) |
 | UI | Jetpack Compose |
 | App structure | MVVM with repository boundaries |
 | Local persistence | Room and DataStore |
@@ -80,7 +81,7 @@ NYX will not attempt to bypass Android security or permission boundaries. Some o
 | AI | Cloud AI API (provider to be selected) |
 | Collaboration | Git and GitHub pull requests |
 
-These are implementation directions, not all final dependencies. The team should validate library maintenance, Android compatibility, licensing, latency and device performance before committing to a dependency.
+**Language boundary:** Kotlin is for the Android app/APK. The planned Python + FastAPI backend is a separate server project; Python is not used to build the APK. These are implementation directions, not all final dependencies. The team should validate library maintenance, Android compatibility, licensing, latency and device performance before committing to a dependency.
 
 ## Non-goals and constraints
 
