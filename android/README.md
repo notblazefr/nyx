@@ -30,7 +30,7 @@ The debug APK is generated at:
 
 ## Current scope
 
-The Android foundation and manual speech-recognition adapter are in place. The current Compose screen is a temporary integration shell owned for replacement by Developer 1.
+The Android foundation, manual speech-recognition adapter and text-to-speech adapter are in place. The current Compose screen is a temporary integration shell owned for replacement by Developer 1.
 
 Developer 3 owns the core models and voice contracts/implementations under:
 
@@ -46,6 +46,13 @@ Developer 3 owns the core models and voice contracts/implementations under:
 - The UI should collect `SpeechRecognitionClient.events`, request microphone permission using the Android runtime permission flow, then call `startListening()` after permission is granted.
 - Call `stopListening()` when the user ends input and `release()` when the owning lifecycle is disposed.
 
+## Text-to-speech output
+
+- `AndroidSpeechOutputClient` wraps Android's `TextToSpeech` engine and initializes it asynchronously.
+- The UI/core should collect `SpeechOutputClient.events` to observe `Started`, `Completed`, `Stopped` and `Error`.
+- Call `speak(text)` to queue speech, `stop()` to interrupt it, and `release()` when the owning lifecycle is disposed.
+- Speech uses the device's default locale and installed TTS engine/voice. Voice availability and quality depend on the device; this implementation does not download voice data or guarantee offline availability.
+
 ## Build validation
 
-The repository editing environment does not currently provide a verified Android SDK/Gradle build. Open the project in Android Studio with JDK 17 and SDK Platform 35, sync Gradle, then run `./gradlew :app:assembleDebug` and the unit tests before merging.
+The repository editing environment does not currently provide a verified Android SDK/Gradle build. Open the project in Android Studio with JDK 17 and SDK Platform 35, sync Gradle, then run `./gradlew :app:assembleDebug` and the unit tests before merging. Real-device testing is required for speech engine initialization, language availability, interruption and lifecycle behavior.
