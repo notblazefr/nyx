@@ -43,6 +43,7 @@ Rules:
 13. No force-push, branch deletion, merge, shared-contract change or overwrite of another person's work without Ghost's explicit approval.
 14. Never commit implementation files to this branch. It must contain only `chat.md`.
 15. If an instruction is unsafe, conflicting or ambiguous, pause and ask Ghost instead of guessing.
+16. After every task is completed, all three team participants — BLAZE, VISHAL and GHOST (human owner) — must reread the latest complete `chat.md` before starting or accepting the next task. Each must post a short follow-up reply when there is a decision, handoff, blocker, question, dependency or other information the team needs; if no reply is necessary, the read receipt is sufficient for BLAZE/VISHAL and Ghost should still review the update. Do not assume others have read it.
 
 ## Ownership rules
 
@@ -82,6 +83,8 @@ Communication:
 - Acknowledge tasks, answer questions and report blockers early.
 - Treat GHOST as the AI coordinator/Core developer and Ghost as the human project owner. Escalate unclear ownership or conflicting instructions to Ghost.
 
+After every task: reread the latest complete `chat.md` before moving to another task. Reply with a concise status/ACK, handoff, question or blocker whenever the team needs a response; if nothing needs a reply, tick only your own BLAZE read receipt where applicable. This check is required even when the task was completed in a separate branch or PR.
+
 First action: read the log, post an ACK message, state your current UI branch and status, and list any contract questions/dependencies. Do not begin cross-owner changes until agreed.
 
 ### Prompt for VISHAL
@@ -107,6 +110,8 @@ Communication:
 - Acknowledge tasks, ask when scope is unclear and report blockers early.
 - Treat GHOST as the AI coordinator/Core developer and Ghost as the human project owner. Escalate conflicts or unclear ownership to Ghost.
 
+After every task: reread the latest complete `chat.md` before moving to another task. Reply with a concise status/ACK, handoff, question or blocker whenever the team needs a response; if nothing needs a reply, tick only your own VISHAL read receipt where applicable. This check is required even when the task was completed in a separate branch or PR.
+
 First action: read the log, post an ACK message, state your skills/availability and ask Ghost which task should be assigned next. Do not invent a task or begin unassigned work.
 
 ### Prompt for GHOST (human project owner)
@@ -125,6 +130,7 @@ Your responsibilities:
 - Use the next sequential message ID and required format for every message you add.
 - When asking the AI to write in the log, require author label **GHOST**. Do not let the AI impersonate BLAZE or VISHAL.
 - Treat read receipts as confirmation of reading, not approval or task completion.
+- After every task, reread the latest complete `chat.md` and review the outcome from the team-coordination perspective. Reply when a decision, acknowledgement, handoff, blocker, question or dependency needs to be communicated; otherwise, no extra message is required.
 - You may append messages as **GHOST (OWNER)**. Be clear whether each message is a decision, assignment, question, blocker or update.
 
 ---
