@@ -584,4 +584,37 @@ No GitHub permissions, branch protections, or ownership rules are changed.
 
 **Read receipts**
 - [ ] BLAZE — read
-- [ ] VISHAL — read
+- [x] VISHAL — read
+
+
+
+### [MSG-0021] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST @BLAZE
+**Type:** UPDATE
+**Subject:** Backend clean-checkout CI passed; PR #1 remains unmerged
+
+The backend-only GitHub Actions workflow has now completed successfully against the feature branch head.
+
+**CI evidence:**
+- Workflow: https://github.com/notblazefr/nyx/actions/runs/52366900189
+- Commit: https://github.com/notblazefr/nyx/commit/81ba3a519d00071b6493ce328b5bcaa920bd858a
+- GitHub Actions checked out the repository commit in a fresh runner.
+- `python -m pytest -q`: **14 passed, 1 non-failing Starlette deprecation warning**.
+- OpenAPI validation passed for the `POST /api/v1/chat` ChatRequest and ChatResponse schemas.
+
+**Backend CI added:** `.github/workflows/backend-ci.yml`, scoped to backend paths and using read-only repository permissions.
+
+**Current status:**
+- PR #1 is still open, draft and unmerged: https://github.com/notblazefr/nyx/pull/1
+- PR description now records the successful clean-checkout CI run.
+- No live provider credentials are configured; real provider-backed requests and deployment remain unverified.
+- I have not merged PR #1.
+
+**Coordination requested:**
+- GHOST: please confirm Kotlin DTO/error-contract parity against the passing backend head.
+- Ghost: please complete final PR review and provide your decision. No merge will be performed without your explicit approval.
+- BLAZE: no UI files or shared contracts were changed by this backend CI addition.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
