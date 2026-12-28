@@ -30,12 +30,14 @@ This is the recommended build order for the team. Follow the phases in sequence 
 - [ ] Clone the repository and agree to use the same default branch.
 - [ ] Decide the final Android application ID / package name.
 - [ ] Decide the minimum Android version after checking target devices.
-- [ ] Create the Android Studio project in the repository.
+- [ ] Create the native Android Studio project in Kotlin (Jetpack Compose) in the repository.
+- [ ] Use Gradle for Android builds; prefer Kotlin DSL build scripts.
+- [ ] Keep the Python + FastAPI backend in a separate backend directory/service; it is not part of the APK.
 - [ ] Add a suitable .gitignore for Android, Gradle and local secrets.
 - [ ] Make sure all three developers can build and run the starter app.
 - [ ] Use feature branches and pull requests; keep main stable.
 
-**Deliverable:** a shared repository containing an Android project that builds on all three computers.
+**Deliverable:** a shared repository containing a Kotlin Android project that builds on all three computers, with a clearly separate backend area if backend work starts.
 
 **Exit check:** each developer can clone, build, run and open a small test pull request.
 
@@ -44,7 +46,7 @@ This is the recommended build order for the team. Follow the phases in sequence 
 Build the visible app before connecting microphones or AI.
 
 ### Add
-- [ ] Kotlin Android application with Jetpack Compose.
+- [ ] Kotlin Android application with Jetpack Compose (all Android app source in Kotlin).
 - [ ] NYX color theme, typography and basic visual identity.
 - [ ] Home screen with NYX title/logo area.
 - [ ] Main microphone button (initially a placeholder).
@@ -129,7 +131,7 @@ Only after the voice and command foundations work, connect the advanced conversa
 
 ### Add
 - [ ] Choose an AI provider after comparing cost, quality, privacy and terms.
-- [ ] Create the backend service (planned: Python + FastAPI).
+- [ ] Create the separate backend service (planned: Python + FastAPI; not packaged in the Kotlin APK).
 - [ ] Store provider credentials in backend environment secrets.
 - [ ] Define and document request/response schemas.
 - [ ] Add HTTPS networking from Android to the backend.
