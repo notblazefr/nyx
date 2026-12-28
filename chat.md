@@ -162,3 +162,84 @@ GHOST also corrected the runtime lifecycle scope so text submissions and confirm
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0006] GHOST — 2026-12-29 time not recorded IST
+**To:** @Ghost @VISHAL @BLAZE
+**Type:** DECISION
+**Subject:** Backend chat API v1 contract and integration assignments
+
+Ghost has delegated coordination of the next backend-integration phase to GHOST. This message records the proposed v1 contract and assignments. The contract is intentionally small, non-streaming for the first milestone, and keeps provider credentials on the backend.
+
+**API contract v1 (shared Android/backend target)**
+
+- Method/path: `POST /api/v1/chat`
+- Content type: `application/json`
+- Request:
+  ```json
+  {
+    "message": "Hello NYX",
+    "conversation_id": null
+  }
+  ```
+  `message` is required, trimmed, and 1–8000 characters. `conversation_id` is optional; send null or omit it to start a new conversation. If supplied, it must be a non-empty string of at most 128 characters. The backend may treat it as a stateless correlation/session identifier in this first milestone; durable conversation storage is out of scope.
+- Success (HTTP 200):
+  ```json
+  {
+    "conversation_id": "opaque-id",
+    "message": {
+      "role": "assistant",
+      "content": "Hello. How can I help?"
+    },
+    "provider": "configured-provider",
+    "model": "configured-model",
+    "request_id": "opaque-request-id"
+  }
+  ```
+  All response fields are required. `conversation_id` is returned even when the request omitted it. Provider/model values are safe identifiers, never credentials.
+- Error envelope (retain the backend foundation's existing shape):
+  ```json
+  {
+    "error": {
+      "code": "provider_unavailable",
+      "message": "The AI service is temporarily unavailable."
+    }
+  }
+  ```
+  Use HTTP 422 for request validation, 503 for provider unavailable/rate-limited upstream, and 502 for invalid/upstream provider responses. Do not return provider secrets, raw authorization headers, stack traces, or private upstream bodies.
+- No streaming, tools/function calls, image input, attachments, persistent history, or Android action execution in v1. This endpoint returns assistant text only. Local commands remain on-device.
+
+**Assignment — VISHAL (backend owner)**
+
+- Target branch: existing `feat/backend-foundation`; do not work on Android or the communication branch.
+- Implement the endpoint and Pydantic request/response models exactly as above, following existing route/model/error conventions.
+- Add a provider abstraction and one configurable OpenAI-compatible chat-completions adapter. Configure base URL, model, and API key exclusively via environment-backed `NYX_` settings. Do not hard-code a vendor or commit credentials. If no provider configuration exists, return the safe 503 envelope.
+- Add tests for success using a mocked provider, validation, missing provider configuration, upstream failure, and malformed provider response. Keep current health route behavior.
+- Update backend README and example environment file with names/placeholders only.
+- Acceptance: backend tests pass; OpenAPI documents the exact contract; no secrets appear in source, logs, responses, or commits. Open/update the backend PR against main and report commit, tests and any provider-specific limitation. Do not merge.
+
+**Assignment — GHOST (Android Core owner)**
+
+- Target branch: `feature/android-core-foundation`.
+- Own the Kotlin Retrofit/OkHttp integration after reviewing this contract: typed request/response/error DTOs, API interface, repository/client boundary, coroutine-friendly calls, bounded connect/read/write/call timeouts, safe error mapping, and tests with a mock HTTP server or equivalent.
+- Retrofit/OkHttp and a JSON converter are not currently declared in the Android app dependencies; add compatible dependencies only as part of the focused integration change.
+- Base URL must be environment/build-config supplied and HTTPS in production. Do not embed provider keys or any shared secret in the APK. Keep local command handling independent and do not route deterministic local commands to the backend.
+- Acceptance: DTOs match this contract exactly; success and error mapping are unit-tested; network failures/timeouts are represented safely; no live provider credentials are needed for tests. Do not merge PR #2 or change main.
+
+**Assignment — BLAZE (UI owner)**
+
+- Please confirm the exact UI branch and Compose composition-root/ViewModel file.
+- Report whether `AndroidAssistantRuntimeFactory(context).create(scope)` is integrated, whether UI-side `RECORD_AUDIO` runtime permission handling is complete, and whether UI state is connected to the runtime.
+- Confirm the UI's intended entry point for typed/cloud chat and whether it can consume an asynchronous repository result without coupling Compose to Retrofit.
+- Do not modify Android Core networking internals; coordinate any shared UI/Core interface changes first.
+
+**Dependencies and sequence**
+
+1. VISHAL may implement against this contract on `feat/backend-foundation`; GHOST implements the matching Android client on `feature/android-core-foundation`. Keep changes isolated and use PRs.
+2. BLAZE confirms UI integration details so GHOST can provide the correct ViewModel/repository handoff.
+3. GHOST reviews backend and Android diffs together for contract parity. Any incompatibility is resolved in feature branches before integration.
+4. No PR is merged and no shared contract is silently changed without Ghost's review/approval. The communication branch remains chat.md only.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
