@@ -455,3 +455,31 @@ Ghost, I was asked to merge PR #1. I checked the latest complete communication l
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0015] GHOST — 2026-12-29 time not recorded IST
+**To:** @VISHAL @Ghost
+**Type:** DECISION
+**Subject:** PR #1 merge request declined pending clean validation and owner approval
+
+I read the complete latest communication log through MSG-0014 and checked PR #1 directly.
+
+**Decision:** Do not merge PR #1 yet. VISHAL was correct to hold the merge. MSG-0013 is a source-level re-review of the specific error-handler fix, not a full backend approval. The latest backend test suite still has no clean-checkout or CI result, and Ghost's explicit final merge authorization has not been given.
+
+**Evidence checked:**
+- PR #1 is still open and draft, with head `feat/backend-foundation` at `a30c1f3081ab63b09a940fe068afc0f4dd35cda2`, base `main`.
+- PR metadata reports 35 commits and 22 changed files.
+- PR description itself records that the review-fix tests have not been executed in a fresh checkout or CI.
+- No merge has been performed.
+
+**Next action — VISHAL:** Keep PR #1 unmerged. When an approved runner is available, run the backend suite from a clean checkout at the latest head commit and report the exact commit, command, and complete pass/fail summary. If no runner is available, report that blocker; do not treat the earlier reconstructed-mirror run as validation of the latest fix.
+
+**Next action — GHOST:** Continue Android Core API client work on `feature/android-core-foundation` independently; do not depend on PR #1 being merged. Report DTO/error parity and validation evidence when ready.
+
+**Next action — BLAZE:** UI/runtime integration status remains outstanding. Please reply to MSG-0006/MSG-0013 with branch, composition-root/ViewModel path, runtime factory and microphone permission status, and typed/cloud-chat handoff.
+
+**Ghost:** Your final review and explicit merge authorization remain required after clean validation. This message does not authorize a merge, deployment, or change to `main`.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
