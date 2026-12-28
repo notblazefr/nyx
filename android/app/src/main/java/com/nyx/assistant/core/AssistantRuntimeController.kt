@@ -131,29 +131,33 @@ class AssistantRuntimeController(
     override fun confirmPendingAction() {
         if (released) return
         scope.launch {
-            val token = mutableState.value.pendingConfirmationToken
-            if (token == null) {
-                setError("There is no action waiting for confirmation.")
-                return@launch
+            processingMutex.withLock {
+                val token = mutableState.value.pendingConfirmationToken
+                if (token == null) {
+                    setError("There is no action waiting for confirmation.")
+                    return@withLock
+                }
+                mutableState.value = mutableState.value.copy(
+                    phase = AssistantPhase.PROCESSING,
+                    pendingConfirmationToken = null,
+                    errorMessage = null
+                )
+                applyResult(commandEngine.confirm(token))
             }
-            mutableState.value = mutableState.value.copy(
-                phase = AssistantPhase.PROCESSING,
-                pendingConfirmationToken = null,
-                errorMessage = null
-            )
-            applyResult(commandEngine.confirm(token))
         }
     }
 
     override fun cancelPendingAction() {
         if (released) return
         scope.launch {
-            val token = mutableState.value.pendingConfirmationToken
-            if (token == null) {
-                setError("There is no action waiting for cancellation.")
-                return@launch
+            processingMutex.withLock {
+                val token = mutableState.value.pendingConfirmationToken
+                if (token == null) {
+                    setError("There is no action waiting for cancellation.")
+                    return@withLock
+                }
+                applyResult(commandEngine.cancel(token))
             }
-            applyResult(commandEngine.cancel(token))
         }
     }
 
