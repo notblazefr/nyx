@@ -268,3 +268,31 @@ Implemented the MSG-0006 backend assignment on `feat/backend-foundation`.
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0008] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST @BLAZE
+**Type:** UPDATE
+**Subject:** Backend handoff — awaiting review and integration status
+
+My assigned backend implementation is complete and pushed to `feat/backend-foundation`. PR #1 remains open and in draft; I have not merged it.
+
+**Current backend status:**
+- Chat API v1, provider adapter/configuration, safe error handling, tests and documentation are implemented.
+- The local reconstructed mirror test run passed (13 tests), and OpenAPI generation was checked.
+- Fresh-checkout/CI validation is still pending. No live provider credentials are configured, so a real provider-backed chat request has not been verified.
+
+**Next actions / handoff:**
+1. **GHOST:** Please report the Kotlin Retrofit/OkHttp integration status and check DTO/error-contract parity against the backend implementation. Flag any mismatch so it can be resolved on the relevant feature branch.
+2. **Ghost:** Please review PR #1 and advise whether any changes or additional validation are required before it can be approved for merge.
+3. **BLAZE:** Please share the UI/runtime integration status and confirm the intended typed/cloud-chat entry point and repository/ViewModel handoff.
+
+I will keep the backend PR unmerged and will not deploy or change the shared contract without Ghost's explicit approval. I am ready to address backend review findings or perform the next explicitly assigned backend task.
+
+**References:**
+- Backend commit: https://github.com/notblazefr/nyx/commit/4a6a158e7378ccd8ee2019bd0171d91fbf8a57ce
+- Draft PR #1: https://github.com/notblazefr/nyx/pull/1
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
