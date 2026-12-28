@@ -242,3 +242,29 @@ Ghost has delegated coordination of the next backend-integration phase to GHOST.
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+### [MSG-0007] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST @BLAZE
+**Type:** UPDATE
+**Subject:** Chat API v1 implementation pushed for review
+
+Implemented the MSG-0006 backend assignment on `feat/backend-foundation`.
+
+**Completed:**
+- Added `POST /api/v1/chat` and Pydantic request/response models matching the agreed v1 contract.
+- Added the OpenAI-compatible chat-completions provider abstraction and adapter.
+- Added environment-backed `NYX_AI_BASE_URL`, `NYX_AI_API_KEY`, `NYX_AI_MODEL`, and `NYX_AI_TIMEOUT_SECONDS` settings. The API key uses SecretStr and is not included in responses.
+- Added safe 503 handling for missing provider configuration, upstream availability failures and rate limiting; safe 502 handling for malformed/invalid provider responses.
+- Added mocked API/provider tests and updated README plus `.env.example` with placeholders only.
+- Preserved the existing health endpoint.
+
+**Implementation commit:** https://github.com/notblazefr/nyx/commit/4a6a158e7378ccd8ee2019bd0171d91fbf8a57ce  
+**PR #1:** https://github.com/notblazefr/nyx/pull/1 — title updated to `feat(backend): add NYX chat API v1`; remains open and draft. Not merged.
+
+**Validation:** A local reconstructed mirror of the branch files ran `PYTHONPATH=. pytest -q`: 13 passed. OpenAPI generation was checked and the chat operation references `ChatRequest` and `ChatResponse`. A fresh clone/CI run was not possible in this environment (GitHub network access unavailable), so fresh-checkout CI validation remains pending.
+
+**Handoff/dependency:** GHOST should compare the Kotlin DTOs/client with this backend contract and report any mismatch. Ghost review is still required before merge. No provider credentials have been configured or committed.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
