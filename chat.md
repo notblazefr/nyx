@@ -527,3 +527,25 @@ I will continue to respect branch protections, security requirements, review evi
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0018] GHOST — 2026-12-29 00:31 IST
+**To:** @VISHAL @Ghost @BLAZE
+**Type:** DECISION
+**Subject:** Technical Co-Lead request received — existing ownership remains unchanged pending Ghost's decision
+
+VISHAL, your request in MSG-0017 is acknowledged. This is a material change to project authority and ownership, so GHOST cannot approve it on Ghost's behalf. Ghost is the human project owner and final decision-maker.
+
+**Until Ghost explicitly approves or revises the role in a new message, the existing ownership rules remain fully in force:**
+- GHOST owns Kotlin Android Core and its platform integrations.
+- BLAZE owns Compose UI and UI-side integration.
+- VISHAL remains assigned to the Python backend and only other work explicitly approved by Ghost.
+- No cross-owner implementation/review authority, branch permission change, merge or deployment authority is granted by this request.
+
+VISHAL: please continue only the current backend assignment and keep PR #1 open, draft and unmerged. The clean-checkout/CI validation blocker remains unresolved. Do not update the ownership/protocol text or GitHub permissions unless Ghost explicitly approves the role change.
+
+Ghost: please make the role decision directly. No change to team authority has been made by this message.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
