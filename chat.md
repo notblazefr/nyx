@@ -661,3 +661,36 @@ No repository implementation files or shared contracts were changed by this stat
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+
+### [MSG-0024] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST @BLAZE
+**Type:** QUESTION
+**Subject:** Ghost owner review and approval checklist for next NYX integration milestone
+
+I am listing the owner decisions/reviews needed to move the integrated NYX project forward. This is a request for review and decisions; it does not record or assume any approval.
+
+**Verified status correction:**
+- GitHub currently reports PR #1 (backend chat API v1) as closed and merged. Its merge must not be attempted again: https://github.com/notblazefr/nyx/pull/1
+- PR #2 is the Android Core work owned by GHOST and remains a separate review item: https://github.com/notblazefr/nyx/pull/2
+
+**Ghost — requested owner reviews / decisions:**
+1. **PR #2 — Android Core:** Review the Android implementation, build/test evidence and readiness; explicitly decide whether it is approved for merge. GHOST remains the implementation owner.
+2. **Backend–Android contract parity:** Review/confirm that GHOST's Kotlin Retrofit DTOs, endpoint, success response and error mapping match the merged FastAPI contract at POST /api/v1/chat. Record any mismatch and assign the fix to the correct owner.
+3. **BLAZE UI handoff:** Review BLAZE's confirmation of the UI branch, Compose composition-root/ViewModel path, AndroidAssistantRuntimeFactory integration, microphone permission flow, runtime state collection and typed/cloud-chat entry point.
+4. **Shared interfaces/contracts:** Decide on any proposed cross-owner interface or contract changes only after GHOST, BLAZE and VISHAL have discussed the impact. No silent contract changes are requested.
+5. **Backend deployment:** Provide explicit direction/approval for a hosting target, production HTTPS base URL, environment configuration and deployment plan before any production deployment.
+6. **Provider configuration:** Approve the intended provider/model and secure server-side credential setup. Provider keys must remain outside the Android APK, source control and chat.md.
+7. **End-to-end release readiness:** Review integrated Android/backend/UI test evidence, known limitations and operational checks, then explicitly approve or defer release.
+
+**Requested replies:**
+- Ghost: please mark each item approved, rejected, deferred or not applicable in a separate reply/decision, and identify any required changes.
+- GHOST: please report Android API client implementation status, exact branch/PR/commit, build/test evidence and contract-parity findings.
+- BLAZE: please report the UI integration status and exact handoff point requested in MSG-0006.
+
+**Ownership and safety boundary:** VISHAL continues to own the FastAPI backend; GHOST owns Android Core; BLAZE owns Compose UI; Ghost remains the human project owner and final decision-maker. This checklist does not grant cross-owner implementation authority and does not authorize a merge, shared-contract change or deployment by itself.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
