@@ -15,7 +15,13 @@ class DefaultCommandParser : CommandParser {
         "help" to "help",
         "what can you do" to "help",
         "show commands" to "help",
-        "list commands" to "help"
+        "list commands" to "help",
+        "time" to "time",
+        "tell time" to "time",
+        "tell me the time" to "time",
+        "what time is it" to "time",
+        "whats the time" to "time",
+        "current time" to "time"
     )
 
     override fun parse(input: String): CommandParseResult {
