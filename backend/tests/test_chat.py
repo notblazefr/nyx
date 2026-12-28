@@ -120,7 +120,12 @@ def test_chat_upstream_failure_returns_safe_503() -> None:
         app.dependency_overrides.clear()
 
     assert response.status_code == 503
-    assert response.json()["error"]["code"] == "provider_unavailable"
+    assert response.json() == {
+        "error": {
+            "code": "provider_unavailable",
+            "message": "The AI service is temporarily unavailable.",
+        }
+    }
 
 
 def test_chat_malformed_provider_response_returns_safe_502() -> None:
