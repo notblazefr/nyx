@@ -1,0 +1,40 @@
+package com.nyx.assistant.command
+
+/**
+ * Converts user text into a stable command identifier.
+ * Keep this deterministic and side-effect free; handlers own execution.
+ */
+interface CommandParser {
+    fun parse(input: String): CommandParseResult
+}
+
+class DefaultCommandParser : CommandParser {
+    private val aliases = mapOf(
+        "help" to "help",
+        "what can you do" to "help",
+        "show commands" to "help",
+        "list commands" to "help"
+    )
+
+    override fun parse(input: String): CommandParseResult {
+        val normalized = input
+            .trim()
+            .lowercase()
+            .replace(Regex("[^\\p{L}\\p{N}\\s]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+        if (normalized.isEmpty()) return CommandParseResult.Empty
+
+        val commandId = aliases[normalized]
+            ?: return CommandParseResult.Unknown(normalized)
+
+        return CommandParseResult.Matched(
+            ParsedCommand(
+                id = commandId,
+                originalText = input.trim(),
+                normalizedText = normalized
+            )
+        )
+    }
+}
