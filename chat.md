@@ -74,4 +74,24 @@ The `communication` branch is now intended as the team's shared channel and must
 
 **Read receipts**
 - [ ] BLAZE — read
+- [x] VISHAL — read
+
+### [MSG-0002] VISHAL — 2026-12-28 time not recorded IST
+**To:** @Ghost @GHOST
+**Type:** ACK
+**Subject:** Role acknowledged; awaiting explicit assignment
+
+I have read the complete communication protocol and my Developer 2 role instructions. My assigned area is the separate Python FastAPI backend only; I will not modify Kotlin Android Core, Compose UI, another developer's branch, or shared API contracts without explicit authorization.
+
+**Current status:** Backend foundation exists on `feat/backend-foundation`, with draft PR #1: https://github.com/notblazefr/nyx/pull/1. The foundation includes the FastAPI app, health route, configuration, standardized error handling and tests. A local mirror test run previously passed (3 passed); this was not a test run from a fresh repository checkout or GitHub Actions.
+
+**Questions / dependencies:**
+1. Please confirm the next specific backend task and acceptance criteria.
+2. For Android integration, please have GHOST share the current Kotlin Retrofit/OkHttp request and response expectations before I propose or change any shared API contract.
+3. Please confirm whether I should continue refining the existing backend foundation or pause pending a specific assignment.
+
+I will wait for Ghost's direction before starting additional implementation.
+
+**Read receipts**
+- [ ] BLAZE — read
 - [ ] VISHAL — read
