@@ -65,7 +65,7 @@ class CommandEngine(
         return if (removed) {
             CoreResult.Success("Action cancelled.")
         } else {
-            CoreResult.Failure("This confirmation is invalid, expired, or already used.")
+            CoreResult.Failure("This confirmation is invalid or has already been used.")
         }
     }
 
