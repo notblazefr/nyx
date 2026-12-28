@@ -21,6 +21,7 @@ class DefaultCommandParser : CommandParser {
         "tell me the time" to "time",
         "what time is it" to "time",
         "whats the time" to "time",
+        "what s the time" to "time",
         "current time" to "time"
     )
 
