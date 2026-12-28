@@ -2,7 +2,7 @@
 
 ## Architectural principles
 
-NYX will use a modular, layered design. UI code should not directly contain phone-control logic, AI provider calls or database operations. Features should communicate through well-defined interfaces so that the team can work in parallel and replace implementations without rewriting the whole app.
+NYX will use a modular, layered design. The Android application and APK are implemented in Kotlin. UI code should not directly contain phone-control logic, AI provider calls or database operations. Features should communicate through well-defined interfaces so that the team can work in parallel and replace implementations without rewriting the whole app. The planned Python + FastAPI service is a separate backend and is not packaged into the APK.
 
 ## High-level request flow
 
@@ -13,11 +13,20 @@ NYX will use a modular, layered design. UI code should not directly contain phon
 5. **Execution:** the action layer calls supported Android APIs, or the AI repository contacts the backend.
 6. **Response:** the UI displays the result and the speech layer optionally reads it aloud.
 
+## Android implementation language and project boundary
+
+- All Android application source code is Kotlin.
+- Use Jetpack Compose for the Android UI.
+- Use Gradle to build the Android app and generate APK/AAB artifacts.
+- Prefer Gradle Kotlin DSL (`.gradle.kts`) for build configuration.
+- Do not introduce Python into the Android app. Python + FastAPI belongs only to the separately deployed backend.
+- The Android app communicates with the backend over HTTPS; it does not bundle backend code or cloud provider secrets.
+
 ## Proposed Android modules / packages
 
 The initial codebase may use packages inside one Android app module. Split into Gradle modules only when the boundaries and build needs are clear.
 
-| Package | Responsibility |
+| Kotlin package | Responsibility |
 |---|---|
 | ui | Compose screens, UI state, theme and reusable components |
 | voice | Microphone session, speech recognition, wake-word adapter and text-to-speech |
@@ -55,7 +64,11 @@ The Android app sends requests to the NYX backend over HTTPS. The backend stores
 ### Data layer
 Room is intended for structured local records; DataStore is intended for small settings and preferences. Define retention and deletion behavior before storing conversation history or personal information.
 
-## Provisional API contract
+## Backend boundary and provisional API contract
+
+The backend is a separate service maintained outside the Android APK. Developer 2 owns its Python + FastAPI implementation; Android-side networking and typed Kotlin API models are owned by Developer 3. Agree on the JSON contract before either side implements against it.
+
+
 
 The exact contract will be finalized when the backend is implemented. A starting shape could be:
 
