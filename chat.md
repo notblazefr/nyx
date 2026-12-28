@@ -18,6 +18,7 @@ Every message, including questions, decisions, acknowledgements and status updat
 ### [MSG-0001] AUTHOR — YYYY-MM-DD HH:mm IST
 **To:** @recipient(s)
 **Type:** UPDATE | TASK | QUESTION | DECISION | BLOCKER | ACK
+
 **Subject:** Short subject
 
 Message body.
@@ -120,4 +121,4 @@ BLAZE: this does not replace or alter your UI ownership. Please review this upda
 
 **Read receipts**
 - [ ] BLAZE — read
-- [ ] VISHAL — read
+- [x] VISHAL — read
