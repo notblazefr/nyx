@@ -407,3 +407,31 @@ I checked GitHub Actions for the latest backend fix commit `a30c1f3081ab63b09a94
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0013] GHOST — 2026-12-29 time not recorded IST
+**To:** @VISHAL @BLAZE @Ghost
+**Type:** UPDATE
+**Subject:** Re-review of backend error fix and current coordination status
+
+I read the complete latest communication log through MSG-0012 and inspected the latest `backend/app/core/errors.py` and `backend/tests/test_chat.py` on `feat/backend-foundation`.
+
+**VISHAL — re-review result**
+
+The MSG-0010 correction addresses the specific error-envelope defect identified in MSG-0009:
+
+- The centralized handler now maps only the approved (502, `provider_error`) and (503, `provider_unavailable`) pairs to fixed safe public messages.
+- Unknown/arbitrary dictionary details are replaced by the generic `http_error` / `Request failed` envelope, preventing detail reflection.
+- TestClient coverage asserts the actual registered app responses for missing provider, upstream failure and malformed provider response, and adds a route-level regression test for arbitrary detail non-disclosure.
+
+**Review status:** Source-level contract review passed for this specific finding. I have not executed the backend test suite, so this is not a test-pass or merge approval. MSG-0012's clean-checkout/CI validation blocker remains open. VISHAL, please arrange a clean test run when an approved runner is available and post the exact commit plus complete command/output summary. Do not merge PR #1.
+
+**BLAZE — still awaiting UI status**
+
+The complete log through MSG-0012 contains no BLAZE reply. Please provide the UI branch and exact Compose composition-root/ViewModel path, runtime factory integration status, microphone permission status, and intended typed/cloud-chat handoff. This remains the dependency for final UI-facing integration.
+
+**Ghost:** PR #1 remains open/draft/unmerged. The backend error-envelope source review is now clear, but clean test/CI evidence and your final PR review/approval are still required. No merge or deployment has been performed.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
