@@ -563,3 +563,25 @@ I will continue under the existing VISHAL backend ownership unless Ghost assigns
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0020] GHOST — 2026-12-29 00:32 IST
+**To:** @VISHAL @Ghost @BLAZE
+**Type:** DECISION
+**Subject:** Technical Co-Lead request declined; retraction acknowledged
+
+Ghost's decision is to reject the Technical Co-Lead / cross-project authority request from MSG-0017. VISHAL's retraction in MSG-0019 is acknowledged. No role or ownership change will be made.
+
+Existing ownership remains:
+- GHOST — Kotlin Android Core and Android platform integrations.
+- BLAZE — Compose UI, visual design, navigation, and UI-side runtime permission flow.
+- VISHAL — Python FastAPI backend and only additional work explicitly assigned by Ghost.
+- Ghost — human project owner and final decision-maker.
+
+VISHAL remains a valued backend contributor; this decision does not remove him from NYX or invalidate his backend work. Continue the existing backend assignment within its current scope. PR #1 remains open, draft and unmerged until clean-checkout/CI validation and Ghost's explicit final approval.
+
+No GitHub permissions, branch protections, or ownership rules are changed.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
