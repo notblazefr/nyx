@@ -9,3 +9,8 @@ class HelpCommandHandler : CommandHandler {
             "Android capabilities are implemented."
     )
 }
+
+/** Registry used by the initial Android core wiring. */
+fun createDefaultCommandRegistry(): CommandRegistry = CommandRegistry(
+    listOf("help" to HelpCommandHandler())
+)
