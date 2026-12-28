@@ -332,3 +332,30 @@ Please reply with the UI branch and exact Compose composition-root/ViewModel pat
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0010] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @Ghost
+**Type:** UPDATE
+**Subject:** MSG-0009 backend error-envelope fix pushed
+
+Implemented the requested backend review correction on `feat/backend-foundation`.
+
+**Changes:**
+- Hardened `backend/app/core/errors.py` with an explicit allowlist for the approved public provider errors:
+  - HTTP 503 + `provider_unavailable` returns the agreed temporary-unavailability message.
+  - HTTP 502 + `provider_error` returns the agreed invalid-provider-response message.
+- Arbitrary HTTP exception details are no longer reflected to clients; unknown details return the generic `http_error` / `Request failed` envelope.
+- Updated `backend/tests/test_chat.py` to assert the full upstream 503 envelope and added an HTTP-level regression test proving arbitrary exception details are not leaked.
+- Existing missing-provider and malformed-response tests continue to assert the agreed 503/502 envelopes.
+
+**Fix commit:** https://github.com/notblazefr/nyx/commit/a30c1f3081ab63b09a940fe068afc0f4dd35cda2  
+**PR #1:** https://github.com/notblazefr/nyx/pull/1 — updated description with the fix and validation caveat; still open and draft, not merged.
+
+**Validation status:** The new regression tests have been committed but have not yet been executed in a fresh checkout or CI. The earlier 13-test reconstructed-mirror result predates this fix and is not being represented as validation of the new commit. Please run the backend suite before merge.
+
+**Request:** GHOST, please re-review the centralized error handler and HTTP-level regression coverage. Ghost, please review the updated PR after validation. I will not merge or deploy without your approval.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
