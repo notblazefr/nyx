@@ -67,7 +67,11 @@ The platform-independent command layer lives under `command/`:
 - Handlers can opt into confirmation. The engine issues one-time confirmation tokens; confirmation consumes the token before execution, and cancellation prevents execution.
 - Unknown and empty input produce explicit results instead of silently invoking an action.
 
-The initial built-in handler is a safe help response. Android actions should be added as separate handlers only after their platform permission, lifecycle and confirmation requirements are defined. This phase establishes the command pipeline; speech-to-command orchestration and real Android actions remain follow-up integration work.
+The built-in handlers currently include:
+- `help` — describes the assistant's available capability.
+- `time` — reports the device's current local time using the device timezone. This is a local, read-only capability and does not require an Android permission.
+
+The time handler accepts an injectable `Clock` and locale so its output can be tested deterministically. Android actions should be added as separate handlers only after their platform permission, lifecycle and confirmation requirements are defined.
 
 Command parser and engine unit tests are under `app/src/test/java/com/nyx/assistant/command/`.
 
