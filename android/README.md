@@ -68,12 +68,15 @@ The platform-independent command layer lives under `command/`:
 - Unknown and empty input produce explicit results instead of silently invoking an action.
 
 The built-in handlers currently include:
-- `help` — describes the assistant's available capability.
+- `help` — describes the assistant's available capabilities.
 - `time` — reports the device's current local time using the device timezone. This is a local, read-only capability and does not require an Android permission.
+- `battery` — reports the current battery percentage through Android's `BatteryManager`. It is read-only and does not require an Android permission.
 
-The time handler accepts an injectable `Clock` and locale so its output can be tested deterministically. Android actions should be added as separate handlers only after their platform permission, lifecycle and confirmation requirements are defined.
+The battery command is registered only when the Android wiring supplies an `AndroidBatteryLevelProvider`. The provider lives under `platform/battery/`; command logic depends only on the small `BatteryLevelProvider` interface. If the platform cannot return a valid percentage, NYX reports that the value is unavailable instead of inventing one.
 
-Command parser and engine unit tests are under `app/src/test/java/com/nyx/assistant/command/`.
+The time handler accepts an injectable `Clock` and locale so its output can be tested deterministically. Battery command behavior is tested with a fake provider. Android actions should be added as separate handlers only after their platform permission, lifecycle and confirmation requirements are defined.
+
+Command parser and handler unit tests are under `app/src/test/java/com/nyx/assistant/command/`.
 
 ## Speech-to-command runtime
 
