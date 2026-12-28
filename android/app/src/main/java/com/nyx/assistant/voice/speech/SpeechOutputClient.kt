@@ -16,5 +16,6 @@ interface SpeechOutputClient {
 sealed interface SpeechOutputEvent {
     data object Started : SpeechOutputEvent
     data object Completed : SpeechOutputEvent
+    data object Stopped : SpeechOutputEvent
     data class Error(val message: String) : SpeechOutputEvent
 }
