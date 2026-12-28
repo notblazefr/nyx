@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * Coordinates speech input, command execution and spoken responses.
@@ -131,11 +130,12 @@ class AssistantRuntimeController(
     override fun confirmPendingAction() {
         if (released) return
         scope.launch {
-            processingMutex.withLock {
+            processingMutex.lock()
+            try {
                 val token = mutableState.value.pendingConfirmationToken
                 if (token == null) {
                     setError("There is no action waiting for confirmation.")
-                    return@withLock
+                    return@launch
                 }
                 mutableState.value = mutableState.value.copy(
                     phase = AssistantPhase.PROCESSING,
@@ -143,6 +143,8 @@ class AssistantRuntimeController(
                     errorMessage = null
                 )
                 applyResult(commandEngine.confirm(token))
+            } finally {
+                processingMutex.unlock()
             }
         }
     }
@@ -150,13 +152,16 @@ class AssistantRuntimeController(
     override fun cancelPendingAction() {
         if (released) return
         scope.launch {
-            processingMutex.withLock {
+            processingMutex.lock()
+            try {
                 val token = mutableState.value.pendingConfirmationToken
                 if (token == null) {
                     setError("There is no action waiting for cancellation.")
-                    return@withLock
+                    return@launch
                 }
                 applyResult(commandEngine.cancel(token))
+            } finally {
+                processingMutex.unlock()
             }
         }
     }
@@ -172,7 +177,8 @@ class AssistantRuntimeController(
     }
 
     private suspend fun processInput(input: String) {
-        processingMutex.withLock {
+        processingMutex.lock()
+        try {
             if (released) return
             mutableState.value = mutableState.value.copy(
                 phase = AssistantPhase.PROCESSING,
@@ -181,6 +187,8 @@ class AssistantRuntimeController(
                 pendingConfirmationToken = null
             )
             applyResult(commandEngine.execute(input))
+        } finally {
+            processingMutex.unlock()
         }
     }
 
