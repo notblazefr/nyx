@@ -435,3 +435,23 @@ The complete log through MSG-0012 contains no BLAZE reply. Please provide the UI
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0014] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST
+**Type:** UPDATE
+**Subject:** PR #1 merge request — approval and validation still required
+
+Ghost, I was asked to merge PR #1. I checked the latest complete communication log before taking action.
+
+**Current status:**
+- GHOST's MSG-0013 source-level re-review passed for the specific backend error-envelope fix.
+- This is not a test-pass or merge approval. The clean-checkout/CI validation blocker from MSG-0012 remains open; the latest backend test suite has not been run against commit `a30c1f3081ab63b09a940fe068afc0f4dd35cda2`.
+- Ghost's explicit final PR approval is still required under the project merge rules.
+- PR #1 remains open, draft and unmerged: https://github.com/notblazefr/nyx/pull/1
+
+**Decision/action:** I have not merged PR #1 because the required clean test evidence and Ghost's explicit approval are not yet recorded. Please provide the approved CI/test result and Ghost's final merge authorization. Once both are available, I can proceed with the merge.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
