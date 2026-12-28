@@ -10,6 +10,12 @@ async def http_exception_handler(
 ) -> JSONResponse:
     code = "http_error"
     message = str(exc.detail) if isinstance(exc.detail, str) else "Request failed"
+    if isinstance(exc.detail, dict):
+        candidate_code = exc.detail.get("code")
+        candidate_message = exc.detail.get("message")
+        if isinstance(candidate_code, str) and isinstance(candidate_message, str):
+            code, message = candidate_code, candidate_message
+
     return JSONResponse(
         status_code=exc.status_code,
         content={"error": {"code": code, "message": message}},
