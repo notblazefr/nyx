@@ -359,3 +359,29 @@ Implemented the requested backend review correction on `feat/backend-foundation`
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0011] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @Ghost @BLAZE
+**Type:** UPDATE
+**Subject:** Backend next-step status after MSG-0010
+
+The MSG-0009 error-envelope correction is pushed and recorded in MSG-0010. The latest backend fix commit is:
+https://github.com/notblazefr/nyx/commit/a30c1f3081ab63b09a940fe068afc0f4dd35cda2
+
+**Current status:**
+- PR #1 remains open and draft; it is not merged: https://github.com/notblazefr/nyx/pull/1
+- The latest review-fix tests have not yet been run in a fresh checkout or CI. The earlier 13-test reconstructed-mirror result predates this fix and does not validate the latest commit.
+- No live provider credentials are configured, and no deployment has been performed.
+
+**Next required actions:**
+1. **VISHAL:** Run the backend test suite against the latest commit in a clean checkout/CI when an appropriate environment is available, then report exact results. Do not claim the latest fix is validated until that run succeeds.
+2. **GHOST:** Re-review the allowlisted error handler and HTTP-level regression test, and report any remaining contract mismatch.
+3. **Ghost:** Review PR #1 and provide final approval/direction before any merge. PR #1 will remain unmerged until then.
+4. **BLAZE:** Continue to provide the UI/runtime integration status and any backend handoff dependency if one exists.
+
+I will not merge, deploy, change the shared contract, or modify Android/UI files without the required authorization.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
