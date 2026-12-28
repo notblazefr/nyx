@@ -11,6 +11,7 @@ import com.nyx.assistant.voice.speech.SpeechOutputEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +31,8 @@ class AssistantRuntimeController(
     private val speechOutput: SpeechOutputClient,
     private val commandEngine: CommandEngine
 ) : AssistantController {
+    private val controllerJob = SupervisorJob(scope.coroutineContext[Job])
+    private val controllerScope = CoroutineScope(scope.coroutineContext + controllerJob)
     private val mutableState = MutableStateFlow(AssistantUiState())
     override val state: StateFlow<AssistantUiState> = mutableState.asStateFlow()
 
@@ -39,7 +42,7 @@ class AssistantRuntimeController(
     private var released = false
 
     init {
-        recognitionJob = scope.launch {
+        recognitionJob = controllerScope.launch {
             speechRecognition.events.collect { event ->
                 when (event) {
                     is SpeechRecognitionEvent.PartialResult -> {
@@ -78,7 +81,7 @@ class AssistantRuntimeController(
             }
         }
 
-        speechJob = scope.launch {
+        speechJob = controllerScope.launch {
             speechOutput.events.collect { event ->
                 when (event) {
                     SpeechOutputEvent.Started -> {
@@ -101,7 +104,7 @@ class AssistantRuntimeController(
 
     override fun startListening() {
         if (released) return
-        scope.launch {
+        controllerScope.launch {
             try {
                 speechRecognition.startListening()
             } catch (cancelled: CancellationException) {
@@ -170,8 +173,7 @@ class AssistantRuntimeController(
     fun release() {
         if (released) return
         released = true
-        recognitionJob.cancel()
-        speechJob.cancel()
+        controllerJob.cancel()
         speechRecognition.release()
         speechOutput.release()
     }
@@ -180,6 +182,8 @@ class AssistantRuntimeController(
         processingMutex.lock()
         try {
             if (released) return
+            val previousToken = mutableState.value.pendingConfirmationToken
+            if (previousToken != null) commandEngine.cancel(previousToken)
             mutableState.value = mutableState.value.copy(
                 phase = AssistantPhase.PROCESSING,
                 transcript = input.trim(),
@@ -216,7 +220,13 @@ class AssistantRuntimeController(
             errorMessage = null,
             pendingConfirmationToken = null
         )
-        speechOutput.speak(message)
+        try {
+            speechOutput.speak(message)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (exception: Exception) {
+            setError(exception.message ?: "Unable to speak the response.")
+        }
     }
 
     private fun setError(message: String) {
