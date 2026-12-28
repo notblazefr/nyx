@@ -41,6 +41,7 @@ def test_http_errors_use_standard_envelope() -> None:
     assert response.json() == {
         "error": {
             "code": "http_error",
-            "message": "Resource not found",
+            "message": "Request failed",
         }
     }
+    assert "Resource not found" not in response.text
