@@ -45,6 +45,32 @@ class DefaultCommandParserTest {
     }
 
     @Test
+    fun parsesBatteryAliases() {
+        val phrases = listOf(
+            "battery",
+            "battery level",
+            "battery percentage",
+            "what's my battery",
+            "how much battery",
+            "how much battery is left"
+        )
+
+        phrases.forEach { phrase ->
+            val result = parser.parse(phrase)
+            assertEquals(
+                CommandParseResult.Matched(
+                    ParsedCommand(
+                        id = "battery",
+                        originalText = phrase,
+                        normalizedText = phrase.replace("'", "")
+                    )
+                ),
+                result
+            )
+        }
+    }
+
+    @Test
     fun reportsEmptyInput() {
         assertEquals(CommandParseResult.Empty, parser.parse("   "))
     }
