@@ -4,10 +4,9 @@ import com.nyx.assistant.core.model.AssistantUiState
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Presentation-facing contract implemented by the assistant ViewModel.
+ * Presentation-facing contract implemented by the assistant runtime controller.
  *
- * Developer 1 can depend on this interface without owning speech or Android
- * action implementations.
+ * The UI owns runtime microphone permission requests before calling startListening().
  */
 interface AssistantController {
     val state: StateFlow<AssistantUiState>
@@ -16,4 +15,6 @@ interface AssistantController {
     fun stopListening()
     fun stopSpeaking()
     fun submitText(text: String)
+    fun confirmPendingAction()
+    fun cancelPendingAction()
 }
