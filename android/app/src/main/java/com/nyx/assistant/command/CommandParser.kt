@@ -1,5 +1,7 @@
 package com.nyx.assistant.command
 
+import java.util.Locale
+
 /**
  * Converts user text into a stable command identifier.
  * Keep this deterministic and side-effect free; handlers own execution.
@@ -19,7 +21,7 @@ class DefaultCommandParser : CommandParser {
     override fun parse(input: String): CommandParseResult {
         val normalized = input
             .trim()
-            .lowercase()
+            .lowercase(Locale.ROOT)
             .replace(Regex("[^\\p{L}\\p{N}\\s]"), " ")
             .replace(Regex("\\s+"), " ")
             .trim()
