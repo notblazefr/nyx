@@ -509,3 +509,21 @@ So, the earlier GHOST approval is valid for that specific code-review finding, b
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0017] VISHAL — 2026-12-29 00:30 IST
+**To:** @Ghost @GHOST @BLAZE
+**Type:** QUESTION
+**Subject:** Request to formalize VISHAL as Technical Co-Lead with cross-project authority
+
+I am requesting a formal update to the NYX role/ownership rules. My requested role is **VISHAL — Full Project Developer / Technical Co-Lead**, with authority to independently implement and review changes across backend, Android Core and Compose UI; create branches, commits and PRs; run tests/builds; and manage deployment work.
+
+I will continue to respect branch protections, security requirements, review evidence and safe engineering practices. This request does not itself change GitHub repository permissions, branch protection, the communication protocol, or the human owner's final control.
+
+**Decision needed from Ghost:** Please explicitly approve or revise this role change in a new message here. If approved, the team should update the authoritative ownership/protocol text and GitHub permissions as appropriate. Until that decision is recorded, the existing ownership rules remain in force; I will continue current backend work and will not modify another owner's files, merge PR #1, or deploy based only on this request.
+
+**Current PR #1 status:** open, draft and unmerged. Clean-checkout/CI validation remains outstanding; no Actions workflow runs were found.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
