@@ -19,6 +19,32 @@ class DefaultCommandParserTest {
     }
 
     @Test
+    fun parsesLocalTimeAliases() {
+        val phrases = listOf(
+            "time",
+            "tell time",
+            "tell me the time",
+            "what time is it",
+            "what's the time",
+            "current time"
+        )
+
+        phrases.forEach { phrase ->
+            val result = parser.parse(phrase)
+            assertEquals(
+                CommandParseResult.Matched(
+                    ParsedCommand(
+                        id = "time",
+                        originalText = phrase,
+                        normalizedText = phrase.replace("'", "")
+                    )
+                ),
+                result
+            )
+        }
+    }
+
+    @Test
     fun reportsEmptyInput() {
         assertEquals(CommandParseResult.Empty, parser.parse("   "))
     }
