@@ -229,17 +229,33 @@ Do not try to build everything at once. The first complete milestone should be:
 
 Once this works reliably, move on to cloud AI. Add wake-word detection later.
 
-## Suggested work split for three developers
+## Three-person work split
 
-The team can work in parallel after agreeing on interfaces:
+Use the detailed ownership and coordination rules in [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md). The short version:
 
-| Developer area | Initial focus | Later focus |
+| Developer | Primary responsibility | Main deliverables |
 |---|---|---|
-| Developer A — UI | Home screen, Compose theme and navigation | Conversation UI, settings and polish |
-| Developer B — Backend / AI | Backend skeleton and API contract | Cloud AI provider, security and offline evaluation |
-| Developer C — Core / Android | App structure, voice flow and command interfaces | Android actions, routing and wake-word integration |
+| Developer 1 — Android UI | Compose screens, theme, navigation, conversation UI and settings | User-facing app screens and UI tests |
+| Developer 2 — AI / backend | FastAPI, cloud AI provider, API contract, security and backend tests | Secure backend and online AI responses |
+| Developer 3 — Android core / voice | Speech-to-text, text-to-speech, command routing, Android actions and wake-word evaluation | Working voice pipeline and device integration |
 
-This is a suggested split. Agree on actual owners together, and use GitHub Issues to track each task. Integrate through pull requests rather than having multiple people edit the same files at once.
+### Phase ownership
+
+| Phase | Primary owner | Support |
+|---|---|---|
+| 0 — Team and repository setup | All three | All three |
+| 1 — App foundation and home screen | Developer 1 | Developer 3 |
+| 2 — Manual microphone and speech-to-text | Developer 3 | Developer 1 |
+| 3 — Text-to-speech and response flow | Developer 3 | Developer 1 |
+| 4 — Core command engine | Developer 3 | Developer 2 |
+| 5 — First Android actions | Developer 3 | Developer 1 |
+| 6 — Cloud AI and backend | Developer 2 | Developer 3 |
+| 7 — Offline capability | Developer 3 | Developer 2 |
+| 8 — Wake-word activation | Developer 3 | Developer 1 |
+| 9 — Memory and personalization | Developer 3 | Developer 2 |
+| 10 — Settings, testing, polish and release | All three | All three |
+
+These are primary owners, not isolated silos. Agree on interfaces before parallel work, share reviews and testing, and make sure all three can build and run the integrated app.
 
 ## Rule for moving between phases
 
