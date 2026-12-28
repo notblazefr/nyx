@@ -1,6 +1,7 @@
 package com.nyx.assistant.command
 
 import com.nyx.assistant.core.model.CoreResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
@@ -52,7 +53,7 @@ class CommandEngine(
     suspend fun confirm(confirmationToken: String): CoreResult {
         val pending = confirmationMutex.withLock {
             pendingConfirmations.remove(confirmationToken)
-        } ?: return CoreResult.Failure("This confirmation is invalid, expired, or already used.")
+        } ?: return CoreResult.Failure("This confirmation is invalid or has already been used.")
 
         return safelyHandle(pending.handler, pending.command)
     }
@@ -73,6 +74,8 @@ class CommandEngine(
         command: ParsedCommand
     ): CoreResult = try {
         handler.handle(command)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
     } catch (exception: Exception) {
         CoreResult.Failure(
             message = exception.message ?: "The command could not be completed.",
