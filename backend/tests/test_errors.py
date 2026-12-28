@@ -5,21 +5,21 @@ from fastapi.testclient import TestClient
 
 from app.core.errors import register_error_handlers
 
-test_app = FastAPI()
-register_error_handlers(test_app)
+error_test_app = FastAPI()
+register_error_handlers(error_test_app)
 
 
-@test_app.get("/needs-integer")
+@error_test_app.get("/needs-integer")
 async def needs_integer(count: int) -> dict[str, int]:
     return {"count": count}
 
 
-@test_app.get("/missing")
+@error_test_app.get("/missing")
 async def missing_resource() -> None:
     raise HTTPException(status_code=404, detail="Resource not found")
 
 
-client = TestClient(test_app)
+client = TestClient(error_test_app)
 
 
 def test_validation_errors_use_standard_envelope() -> None:
