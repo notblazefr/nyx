@@ -1,6 +1,7 @@
 """Contract and failure-mode tests for POST /api/v1/chat."""
 
-from fastapi import HTTPException\nfrom fastapi.testclient import TestClient
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
 from app.main import app
 from app.api.routes.chat import get_chat_provider
