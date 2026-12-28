@@ -22,11 +22,12 @@ import kotlinx.coroutines.sync.Mutex
 /**
  * Coordinates speech input, command execution and spoken responses.
  *
- * The caller owns the CoroutineScope and must call release() when its lifecycle
- * ends. Runtime microphone permission requests remain the Activity/UI owner's job.
+ * The caller owns the parent CoroutineScope and must call release() when this
+ * controller's lifecycle ends. Runtime microphone permission requests remain
+ * the Activity/UI owner's responsibility.
  */
 class AssistantRuntimeController(
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val speechRecognition: SpeechRecognitionClient,
     private val speechOutput: SpeechOutputClient,
     private val commandEngine: CommandEngine
@@ -39,6 +40,7 @@ class AssistantRuntimeController(
     private val processingMutex = Mutex()
     private val recognitionJob: Job
     private val speechJob: Job
+    @Volatile
     private var released = false
 
     init {
@@ -127,12 +129,12 @@ class AssistantRuntimeController(
 
     override fun submitText(text: String) {
         if (released) return
-        scope.launch { processInput(text) }
+        controllerScope.launch { processInput(text) }
     }
 
     override fun confirmPendingAction() {
         if (released) return
-        scope.launch {
+        controllerScope.launch {
             processingMutex.lock()
             try {
                 val token = mutableState.value.pendingConfirmationToken
@@ -154,7 +156,7 @@ class AssistantRuntimeController(
 
     override fun cancelPendingAction() {
         if (released) return
-        scope.launch {
+        controllerScope.launch {
             processingMutex.lock()
             try {
                 val token = mutableState.value.pendingConfirmationToken
