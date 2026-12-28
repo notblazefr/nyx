@@ -118,6 +118,7 @@ class AndroidSpeechRecognitionClient(context: Context) : SpeechRecognitionClient
                     "Speech recognition failed (" + mapped.name.lowercase(Locale.ROOT) + ")."
                 )
             )
+            mutableEvents.tryEmit(SpeechRecognitionEvent.ListeningStopped)
         }
 
         override fun onResults(results: Bundle?) {
@@ -132,7 +133,6 @@ class AndroidSpeechRecognitionClient(context: Context) : SpeechRecognitionClient
             } else {
                 mutableEvents.tryEmit(SpeechRecognitionEvent.FinalResult(text))
             }
-            mutableEvents.tryEmit(SpeechRecognitionEvent.ListeningStopped)
         }
 
         override fun onPartialResults(partialResults: Bundle?) {
