@@ -1,0 +1,173 @@
+"""Contract and failure-mode tests for POST /api/v1/chat."""
+
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.api.routes.chat import get_chat_provider
+from app.providers.chat import (
+    ChatCompletion,
+    ProviderResponseError,
+    ProviderUnavailableError,
+)
+
+
+class MockProvider:
+    provider_name = "openai-compatible"
+    model = "test-model"
+
+    async def complete(self, message: str) -> ChatCompletion:
+        assert message == "Hello NYX"
+        return ChatCompletion(content="Hello. How can I help?")
+
+
+class UnavailableProvider:
+    provider_name = "openai-compatible"
+    model = "test-model"
+
+    async def complete(self, message: str) -> ChatCompletion:
+        raise ProviderUnavailableError
+
+
+class MalformedProvider:
+    provider_name = "openai-compatible"
+    model = "test-model"
+
+    async def complete(self, message: str) -> ChatCompletion:
+        raise ProviderResponseError
+
+
+client = TestClient(app)
+
+
+def test_chat_success_matches_v1_contract() -> None:
+    app.dependency_overrides[get_chat_provider] = lambda: MockProvider()
+    try:
+        response = client.post(
+            "/api/v1/chat",
+            json={"message": "  Hello NYX  ", "conversation_id": None},
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["conversation_id"]
+    assert body["message"] == {
+        "role": "assistant",
+        "content": "Hello. How can I help?",
+    }
+    assert body["provider"] == "openai-compatible"
+    assert body["model"] == "test-model"
+    assert body["request_id"]
+
+
+def test_chat_preserves_supplied_conversation_id() -> None:
+    app.dependency_overrides[get_chat_provider] = lambda: MockProvider()
+    try:
+        response = client.post(
+            "/api/v1/chat",
+            json={"message": "Hello NYX", "conversation_id": "session-123"},
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert response.json()["conversation_id"] == "session-123"
+
+
+def test_chat_validation_rejects_blank_and_oversized_messages() -> None:
+    for message in ("   ", "x" * 8001):
+        response = client.post("/api/v1/chat", json={"message": message})
+        assert response.status_code == 422
+        assert response.json() == {
+            "error": {
+                "code": "validation_error",
+                "message": "Request validation failed",
+            }
+        }
+
+
+def test_chat_validation_rejects_invalid_conversation_id() -> None:
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": "Hello NYX", "conversation_id": " "},
+    )
+
+    assert response.status_code == 422
+
+
+def test_chat_without_provider_configuration_returns_safe_503() -> None:
+    app.dependency_overrides[get_chat_provider] = lambda: None
+    try:
+        response = client.post("/api/v1/chat", json={"message": "Hello NYX"})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "error": {
+            "code": "provider_unavailable",
+            "message": "The AI service is temporarily unavailable.",
+        }
+    }
+
+
+def test_chat_upstream_failure_returns_safe_503() -> None:
+    app.dependency_overrides[get_chat_provider] = lambda: UnavailableProvider()
+    try:
+        response = client.post("/api/v1/chat", json={"message": "Hello NYX"})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "error": {
+            "code": "provider_unavailable",
+            "message": "The AI service is temporarily unavailable.",
+        }
+    }
+
+
+def test_chat_malformed_provider_response_returns_safe_502() -> None:
+    app.dependency_overrides[get_chat_provider] = lambda: MalformedProvider()
+    try:
+        response = client.post("/api/v1/chat", json={"message": "Hello NYX"})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 502
+    assert response.json() == {
+        "error": {
+            "code": "provider_error",
+            "message": "The AI service returned an invalid response.",
+        }
+    }
+
+
+
+def test_http_exception_handler_does_not_leak_arbitrary_detail() -> None:
+    async def unsafe_error() -> None:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": "internal_secret",
+                "message": "private upstream body or stack trace",
+            },
+        )
+
+    app.add_api_route("/__test/unsafe-error", unsafe_error, methods=["GET"])
+    try:
+        response = client.get("/__test/unsafe-error")
+    finally:
+        app.router.routes = [
+            route
+            for route in app.router.routes
+            if getattr(route, "path", None) != "/__test/unsafe-error"
+        ]
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "error": {"code": "http_error", "message": "Request failed"}
+    }
+    assert "private upstream body" not in response.text
