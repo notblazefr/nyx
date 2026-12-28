@@ -10,5 +10,6 @@ data class AssistantUiState(
     val transcript: String = "",
     val response: String = "",
     val errorMessage: String? = null,
-    val isOnline: Boolean = false
+    val isOnline: Boolean = false,
+    val pendingConfirmationToken: String? = null
 )
