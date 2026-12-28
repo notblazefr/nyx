@@ -21,6 +21,29 @@ class CommandEngineTest {
     }
 
     @Test
+    fun helpReflectsRegisteredCapabilities() = runBlocking {
+        val withoutBattery = CommandEngine(
+            DefaultCommandParser(),
+            createDefaultCommandRegistry()
+        )
+        val withBattery = CommandEngine(
+            DefaultCommandParser(),
+            createDefaultCommandRegistry(BatteryLevelProvider { 74 })
+        )
+
+        assertEquals(
+            CoreResult.Success("I can currently tell you the local time or show this help message."),
+            withoutBattery.execute("help")
+        )
+        assertEquals(
+            CoreResult.Success(
+                "I can currently tell you the local time, check the battery level, or show this help message."
+            ),
+            withBattery.execute("help")
+        )
+    }
+
+    @Test
     fun defaultRegistryDispatchesBatteryWhenProviderIsSupplied() = runBlocking {
         val engine = CommandEngine(
             DefaultCommandParser(),
