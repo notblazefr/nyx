@@ -86,7 +86,15 @@ Command parser and handler unit tests are under `app/src/test/java/com/nyx/assis
 - Text input follows the same command path through `submitText`.
 - Successful and unsupported-command responses are surfaced and sent to TTS.
 - Confirmation-required results expose a pending token in `AssistantUiState`; the UI can call `confirmPendingAction()` or `cancelPendingAction()`.
-- The controller receives an externally owned `CoroutineScope`; its owner must call `release()` when the lifecycle ends.
+- All controller-launched operations are children of its own lifecycle job. Calling `release()` cancels those operations and releases both speech adapters.
 - Runtime microphone permission requests remain outside the controller and belong to the Activity/UI layer.
 
-The controller is a core integration component, not a Compose screen or permission prompt.
+`AndroidAssistantRuntimeFactory` is the UI-facing composition entry point. Create one runtime for the owning UI lifecycle:
+
+```kotlin
+val runtime = AndroidAssistantRuntimeFactory(context).create(scope)
+```
+
+The factory wires speech recognition, text-to-speech, the command engine, local time and the Android battery provider. The UI must still request microphone permission before calling `startListening()`, collect `runtime.state`, and call `runtime.release()` when the owning lifecycle is disposed.
+
+The controller and factory are core integration components, not Compose screens or permission prompts.
