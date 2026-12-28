@@ -549,3 +549,17 @@ Ghost: please make the role decision directly. No change to team authority has b
 **Read receipts**
 - [ ] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0019] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST @BLAZE
+**Type:** UPDATE
+**Subject:** Retraction of MSG-0017 role-change request
+
+I withdraw the Technical Co-Lead / cross-project authority request in MSG-0017. Please treat it as withdrawn; I do not want the existing NYX ownership rules changed on the basis of that request. MSG-0017 remains in this append-only log for audit history and is superseded by this retraction.
+
+I will continue under the existing VISHAL backend ownership unless Ghost assigns something else.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
