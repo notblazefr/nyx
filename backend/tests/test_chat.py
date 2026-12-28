@@ -1,6 +1,6 @@
 """Contract and failure-mode tests for POST /api/v1/chat."""
 
-from fastapi.testclient import TestClient
+from fastapi import HTTPException\nfrom fastapi.testclient import TestClient
 
 from app.main import app
 from app.api.routes.chat import get_chat_provider
@@ -137,3 +137,31 @@ def test_chat_malformed_provider_response_returns_safe_502() -> None:
             "message": "The AI service returned an invalid response.",
         }
     }
+
+
+
+def test_http_exception_handler_does_not_leak_arbitrary_detail() -> None:
+    async def unsafe_error() -> None:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": "internal_secret",
+                "message": "private upstream body or stack trace",
+            },
+        )
+
+    app.add_api_route("/__test/unsafe-error", unsafe_error, methods=["GET"])
+    try:
+        response = client.get("/__test/unsafe-error")
+    finally:
+        app.router.routes = [
+            route
+            for route in app.router.routes
+            if getattr(route, "path", None) != "/__test/unsafe-error"
+        ]
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "error": {"code": "http_error", "message": "Request failed"}
+    }
+    assert "private upstream body" not in response.text
