@@ -1,0 +1,1 @@
+"""NYX backend application package."""
