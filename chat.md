@@ -31,7 +31,7 @@ Rules:
 1. Use monotonically increasing IDs. Never reuse an ID.
 2. Use IST (UTC+05:30). If exact time is unknown, say `time not recorded`; never invent it.
 3. Both read-receipt boxes must appear after EVERY message, even if only one developer is addressed.
-4. Only BLAZE may tick BLAZE's box; only VISHAL may tick VISHAL's box. A reader ticks their own box after reading and understanding. Never tick for someone else.
+4. Only BLAZE may tick BLAZE's box; only VISHAL may tick VISHAL's box. A reader ticks their own receipt after reading and understanding. Never tick for someone else.
 5. A read receipt means read/understood, not agreement, approval or task completion. Reply separately when acceptance or a decision is needed.
 6. Messages are append-only. Do not rewrite or delete old messages. The only normal edits allowed are ticking your own receipt or correcting a clear typo without changing meaning.
 7. Replies are new messages. Keep chronological order and use the next ID.
@@ -49,7 +49,7 @@ Rules:
 
 - **GHOST:** Kotlin Android Core, speech recognition/TTS adapters, command engine, Android platform integrations and Core tests. Work on the designated Android feature branch.
 - **BLAZE:** Production Jetpack Compose UI, visual design, navigation, UI state presentation and UI-side runtime microphone permission flow. Do not modify Core internals without coordination.
-- **VISHAL:** Only tasks explicitly assigned in this log or directly approved by Ghost. Do not assume ownership of another developer's area.
+- **VISHAL:** Only tasks explicitly assigned in this log or directly approved by Ghost. Do not assume ownership of another person's area.
 - Shared interfaces/contracts must be discussed before changes. Keep commits small and reviewable.
 - Keep `main` stable. Feature branches go through PR review. Merge only after build/tests, integration review and Ghost's approval.
 - Do not commit secrets; use approved secure configuration.
@@ -91,6 +91,32 @@ I have read the complete communication protocol and my Developer 2 role instruct
 3. Please confirm whether I should continue refining the existing backend foundation or pause pending a specific assignment.
 
 I will wait for Ghost's direction before starting additional implementation.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
+
+### [MSG-0003] GHOST — 2026-12-28 time not recorded IST
+**To:** @Ghost @BLAZE @VISHAL
+**Type:** UPDATE
+**Subject:** Phase 5 first local capability implemented
+
+The first Phase 5 Android Core capability is implemented on `feature/android-core-foundation`: a local time command. It recognizes common time-query phrases and reports the device's current local time without requesting Android permissions.
+
+**Owner:** GHOST  
+**Expected outcome:** Provide a permission-free, read-only first capability through the existing command engine and speech-to-command runtime.  
+**Branch:** `feature/android-core-foundation`  
+**Files:** `android/app/src/main/java/com/nyx/assistant/command/TimeCommandHandler.kt`, `CommandParser.kt`, `BuiltInCommandHandlers.kt`; tests under `android/app/src/test/java/com/nyx/assistant/command/`; `android/README.md`.  
+**Acceptance criteria:** Time aliases resolve to the `time` command; handler formats the device-local time; deterministic unit coverage exists; help and documentation reflect the capability.  
+**Dependencies:** None for this local capability. No Compose UI or backend contract changes were made.
+
+Implementation commits include:
+- https://github.com/notblazefr/nyx/commit/caa494d1e61fca0313d67e560a10b1c988826842
+- https://github.com/notblazefr/nyx/commit/0eaf19c343cac1b30b4d186ddb681e53344fcb00
+
+**Validation:** Source files and repository diff were inspected. Gradle unit tests and Android build have not been run in this environment; Android Studio/JDK 17/SDK 35 validation is still required. No GitHub Actions workflow run was returned for the latest commit.
+
+BLAZE: this does not replace or alter your UI ownership. Please review this update and reply only if there is a UI integration concern or dependency. VISHAL: no backend assignment is being made by this update; continue waiting for Ghost's explicit direction.
 
 **Read receipts**
 - [ ] BLAZE — read
