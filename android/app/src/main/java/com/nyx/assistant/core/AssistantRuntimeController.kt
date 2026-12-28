@@ -1,0 +1,216 @@
+package com.nyx.assistant.core
+
+import com.nyx.assistant.command.CommandEngine
+import com.nyx.assistant.core.model.AssistantPhase
+import com.nyx.assistant.core.model.AssistantUiState
+import com.nyx.assistant.core.model.CoreResult
+import com.nyx.assistant.voice.recognition.SpeechRecognitionClient
+import com.nyx.assistant.voice.recognition.SpeechRecognitionEvent
+import com.nyx.assistant.voice.speech.SpeechOutputClient
+import com.nyx.assistant.voice.speech.SpeechOutputEvent
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * Coordinates speech input, command execution and spoken responses.
+ *
+ * The caller owns the CoroutineScope and must call release() when its lifecycle
+ * ends. Runtime microphone permission requests remain the Activity/UI owner's job.
+ */
+class AssistantRuntimeController(
+    private val scope: CoroutineScope,
+    private val speechRecognition: SpeechRecognitionClient,
+    private val speechOutput: SpeechOutputClient,
+    private val commandEngine: CommandEngine
+) : AssistantController {
+    private val mutableState = MutableStateFlow(AssistantUiState())
+    override val state: StateFlow<AssistantUiState> = mutableState.asStateFlow()
+
+    private val processingMutex = Mutex()
+    private val recognitionJob: Job
+    private val speechJob: Job
+    private var released = false
+
+    init {
+        recognitionJob = scope.launch {
+            speechRecognition.events.collect { event ->
+                when (event) {
+                    is SpeechRecognitionEvent.PartialResult -> {
+                        mutableState.value = mutableState.value.copy(
+                            phase = AssistantPhase.LISTENING,
+                            transcript = event.text,
+                            errorMessage = null
+                        )
+                    }
+                    is SpeechRecognitionEvent.FinalResult -> {
+                        mutableState.value = mutableState.value.copy(
+                            transcript = event.text,
+                            phase = AssistantPhase.PROCESSING,
+                            errorMessage = null
+                        )
+                        processInput(event.text)
+                    }
+                    SpeechRecognitionEvent.ListeningStarted -> {
+                        mutableState.value = mutableState.value.copy(
+                            phase = AssistantPhase.LISTENING,
+                            errorMessage = null
+                        )
+                    }
+                    SpeechRecognitionEvent.ListeningStopped -> {
+                        if (mutableState.value.phase == AssistantPhase.LISTENING) {
+                            mutableState.value = mutableState.value.copy(phase = AssistantPhase.PROCESSING)
+                        }
+                    }
+                    is SpeechRecognitionEvent.Error -> {
+                        mutableState.value = mutableState.value.copy(
+                            phase = AssistantPhase.ERROR,
+                            errorMessage = event.message
+                        )
+                    }
+                }
+            }
+        }
+
+        speechJob = scope.launch {
+            speechOutput.events.collect { event ->
+                when (event) {
+                    SpeechOutputEvent.Started -> {
+                        mutableState.value = mutableState.value.copy(phase = AssistantPhase.SPEAKING)
+                    }
+                    SpeechOutputEvent.Completed,
+                    SpeechOutputEvent.Stopped -> {
+                        mutableState.value = mutableState.value.copy(phase = AssistantPhase.IDLE)
+                    }
+                    is SpeechOutputEvent.Error -> {
+                        mutableState.value = mutableState.value.copy(
+                            phase = AssistantPhase.ERROR,
+                            errorMessage = event.message
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    override fun startListening() {
+        if (released) return
+        scope.launch {
+            try {
+                speechRecognition.startListening()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (exception: Exception) {
+                setError(exception.message ?: "Unable to start listening.")
+            }
+        }
+    }
+
+    override fun stopListening() {
+        if (released) return
+        speechRecognition.stopListening()
+    }
+
+    override fun stopSpeaking() {
+        if (released) return
+        speechOutput.stop()
+    }
+
+    override fun submitText(text: String) {
+        if (released) return
+        scope.launch { processInput(text) }
+    }
+
+    override fun confirmPendingAction() {
+        if (released) return
+        scope.launch {
+            val token = mutableState.value.pendingConfirmationToken
+            if (token == null) {
+                setError("There is no action waiting for confirmation.")
+                return@launch
+            }
+            mutableState.value = mutableState.value.copy(
+                phase = AssistantPhase.PROCESSING,
+                pendingConfirmationToken = null,
+                errorMessage = null
+            )
+            applyResult(commandEngine.confirm(token))
+        }
+    }
+
+    override fun cancelPendingAction() {
+        if (released) return
+        scope.launch {
+            val token = mutableState.value.pendingConfirmationToken
+            if (token == null) {
+                setError("There is no action waiting for cancellation.")
+                return@launch
+            }
+            applyResult(commandEngine.cancel(token))
+        }
+    }
+
+    /** Stop adapters and collectors when the owning lifecycle is destroyed. */
+    fun release() {
+        if (released) return
+        released = true
+        recognitionJob.cancel()
+        speechJob.cancel()
+        speechRecognition.release()
+        speechOutput.release()
+    }
+
+    private suspend fun processInput(input: String) {
+        processingMutex.withLock {
+            if (released) return
+            mutableState.value = mutableState.value.copy(
+                phase = AssistantPhase.PROCESSING,
+                transcript = input.trim(),
+                errorMessage = null,
+                pendingConfirmationToken = null
+            )
+            applyResult(commandEngine.execute(input))
+        }
+    }
+
+    private suspend fun applyResult(result: CoreResult) {
+        when (result) {
+            is CoreResult.Success -> presentResponse(result.message)
+            is CoreResult.NeedsConfirmation -> {
+                mutableState.value = mutableState.value.copy(
+                    phase = AssistantPhase.IDLE,
+                    response = result.message,
+                    errorMessage = null,
+                    pendingConfirmationToken = result.confirmationToken
+                )
+            }
+            is CoreResult.PermissionRequired -> setError(result.message)
+            is CoreResult.Unsupported -> presentResponse(result.message)
+            is CoreResult.Failure -> setError(result.message)
+        }
+    }
+
+    private suspend fun presentResponse(message: String) {
+        mutableState.value = mutableState.value.copy(
+            phase = AssistantPhase.PROCESSING,
+            response = message,
+            errorMessage = null,
+            pendingConfirmationToken = null
+        )
+        speechOutput.speak(message)
+    }
+
+    private fun setError(message: String) {
+        mutableState.value = mutableState.value.copy(
+            phase = AssistantPhase.ERROR,
+            errorMessage = message
+        )
+    }
+}
