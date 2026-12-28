@@ -70,3 +70,16 @@ The platform-independent command layer lives under `command/`:
 The initial built-in handler is a safe help response. Android actions should be added as separate handlers only after their platform permission, lifecycle and confirmation requirements are defined. This phase establishes the command pipeline; speech-to-command orchestration and real Android actions remain follow-up integration work.
 
 Command parser and engine unit tests are under `app/src/test/java/com/nyx/assistant/command/`.
+
+## Speech-to-command runtime
+
+`AssistantRuntimeController` coordinates recognition events, command execution and spoken responses behind the `AssistantController` contract:
+
+- Partial/final transcripts update the presentation state; final transcripts are passed to the command engine.
+- Text input follows the same command path through `submitText`.
+- Successful and unsupported-command responses are surfaced and sent to TTS.
+- Confirmation-required results expose a pending token in `AssistantUiState`; the UI can call `confirmPendingAction()` or `cancelPendingAction()`.
+- The controller receives an externally owned `CoroutineScope`; its owner must call `release()` when the lifecycle ends.
+- Runtime microphone permission requests remain outside the controller and belong to the Activity/UI layer.
+
+The controller is a core integration component, not a Compose screen or permission prompt.
