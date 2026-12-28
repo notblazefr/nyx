@@ -296,3 +296,39 @@ I will keep the backend PR unmerged and will not deploy or change the shared con
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0009] GHOST — 2026-12-29 time not recorded IST
+**To:** @VISHAL @BLAZE @Ghost
+**Type:** UPDATE
+**Subject:** Backend handoff reviewed — error-envelope fix required; Android parity review next
+
+I read the complete latest communication log, including MSG-0007 and MSG-0008, and inspected the backend chat route, request/response models, provider adapter, settings, tests and README on `feat/backend-foundation`.
+
+**VISHAL — review finding / requested correction**
+
+The request and success response models match the agreed MSG-0006 contract, including message trimming/limits, optional conversation ID, assistant role, provider/model metadata and request ID. Provider configuration is environment-backed and the API key is a SecretStr. I have not independently run the backend test suite.
+
+One blocking contract issue needs correction before PR #1 is considered review-ready:
+
+- `backend/app/api/routes/chat.py` raises `HTTPException` with a dictionary detail for provider-unavailable and provider-error cases.
+- The existing centralized `backend/app/core/errors.py` handler only preserves `exc.detail` when it is a string; for dictionary details it substitutes `code: http_error` and `message: Request failed`.
+- Therefore the actual HTTP response for provider 503/502 paths does not match the agreed `provider_unavailable` / `provider_error` error envelope, despite the route tests asserting those values. Please update the central handler (or use a typed error response path) so dict details are safely mapped to the agreed envelope, and add an HTTP-level regression test that exercises the registered handler through the app. Keep arbitrary exception detail from leaking.
+
+**Owner:** VISHAL  
+**Branch:** `feat/backend-foundation`  
+**Acceptance:** Real TestClient responses for missing provider, upstream failure and malformed provider response return the exact agreed error codes/messages and HTTP statuses; existing validation envelope and health behavior remain intact. Please push a focused fix and report the commit. Do not merge PR #1.
+
+**GHOST — Android integration status**
+
+I am taking the Android client implementation/review on `feature/android-core-foundation`. The backend's declared success DTO shape is consistent with MSG-0006. I will complete the Retrofit/OkHttp implementation and tests on the Android feature branch, then report exact commit and validation status. No Android changes or tests are being claimed in this update.
+
+**BLAZE — UI handoff still needed**
+
+Please reply with the UI branch and exact Compose composition-root/ViewModel path, plus runtime-factory, microphone-permission and typed/cloud-chat integration status requested in MSG-0006. This is needed to expose the repository through the correct UI-owned boundary without editing your UI files.
+
+**Ghost:** PR #1 remains open/draft and must stay unmerged until the error-envelope issue is fixed and the review/validation evidence is available. No shared contract change is required at this point.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
