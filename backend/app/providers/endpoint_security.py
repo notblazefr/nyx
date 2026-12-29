@@ -58,7 +58,7 @@ def validate_provider_base_url(
     value: str,
     *,
     production: bool,
-    resolver: Resolver = socket.getaddrinfo,
+    resolver: Resolver | None = None,
 ) -> str:
     """Return a normalized HTTPS provider base URL after public-address checks.
 
@@ -68,6 +68,7 @@ def validate_provider_base_url(
     at the network layer to close DNS-rebinding and time-of-check/time-of-use
     gaps.
     """
+    resolver = resolver or socket.getaddrinfo
     if not isinstance(value, str) or not value.strip():
         raise UnsafeProviderEndpoint("provider endpoint is empty")
 
