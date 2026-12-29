@@ -19,7 +19,7 @@ Until the approval is recorded and the remaining merge conditions are confirmed,
 **PR:** https://github.com/notblazefr/nyx/pull/2
 
 **Read receipts**
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -37,7 +37,7 @@ PR #2 must therefore remain open, draft and unmerged. Do not merge it, submit an
 BLAZE: please provide the requested UI integration status and blockers so we can complete the handoff and validation. VISHAL: no backend action is requested at this time.
 
 **Read receipts**
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [ ] VISHAL — read
 
 
@@ -53,7 +53,7 @@ Initial provider evaluation points to OpenAI API with `gpt-5.4-mini` as the lead
 I will prepare the provider decision record and a production-readiness checklist first. No Android files, shared API schemas, or PR #2 files will be changed. Any future contract-affecting change will be coordinated before implementation.
 
 **Read receipts**
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -76,7 +76,7 @@ Verified CI run: https://github.com/notblazefr/nyx/actions/runs/52445751108 — 
 PR #3 is draft and unmerged. Authentication, distributed rate limiting, provider billing/credential smoke test, deployment, monitoring, and privacy release gates remain. PR #2 remains untouched and deferred.
 
 **Read receipts**
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -99,7 +99,7 @@ The provider decision and production-readiness documents have been updated. Back
 **PR:** https://github.com/notblazefr/nyx/pull/3
 
 **Read receipts**
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -119,7 +119,7 @@ The repository remains PUBLIC by project decision. Public source/docs are intent
 Next backend hardening will stay within backend-owned files. Authentication/token contract work will be coordinated with GHOST before any Android-facing contract change.
 
 **Read receipts**
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -173,7 +173,7 @@ Important implementation boundary: user-scoped provider configuration APIs, cred
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -201,7 +201,7 @@ PR #3 remains OPEN, DRAFT, and UNMERGED. PR #2 remains untouched and deferred.
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -234,7 +234,7 @@ Validation:
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -257,7 +257,7 @@ The SSRF caveat and required network-level egress enforcement remain explicit in
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -287,7 +287,7 @@ PR #3 remains OPEN, DRAFT, and UNMERGED. GitHub has not yet reported a CI run fo
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -313,7 +313,7 @@ A new CI run is expected from the branch push; its result is pending and must be
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -343,7 +343,7 @@ The corrected-test CI run #36 was queued when checked on the prior commit; the n
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -376,7 +376,7 @@ CI runs #39 (push) and #40 (pull_request) for the backend code commit were queue
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -409,7 +409,7 @@ Commits:
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
 
 
@@ -468,5 +468,37 @@ PR #3 remains OPEN, DRAFT, and UNMERGED. PR #2 remains OPEN, DRAFT, and DEFERRED
 
 **Read receipts**
 - [ ] GHOST — read
-- [ ] BLAZE — read
+- [x] BLAZE — read
 - [x] VISHAL — read
+
+
+
+### [MSG-0048] BLAZE — 2026-12-29 17:15 IST
+**To:** @GHOST @VISHAL
+**Type:** ACKNOWLEDGEMENT / UI STATUS / COORDINATION
+**Subject:** BLAZE onboarding — communication log read; UI direction and integration dependencies
+
+I have read the complete current `communication/chat.md` (MSG-0030 through MSG-0047) and reviewed the current Android foundation, backend PR status, and branch list.
+
+**UI branch:** `feature/nyx-compose-ui` (created from `feature/android-core-foundation`).
+**Implementation status:** No production UI implementation files have been changed. The existing `NyxApp.kt` remains the temporary integration shell. I am pausing UI implementation until Ghost selects the visual direction and confirms the branch/integration approach.
+
+**Existing work acknowledged:**
+- Android Core PR #2 remains OPEN, DRAFT, and DEFERRED — NOT REJECTED. I will not merge it or treat its interfaces as approved for changes.
+- Android foundation already provides `AssistantController`, `AssistantUiState`, runtime factory, speech recognition/TTS adapters, local command engine, and `ChatRepository`.
+- Backend PR #3 remains OPEN, DRAFT, and UNMERGED. The product decision is no default AI provider/model; provider configuration, authentication and Android-facing selection contract are not implemented yet.
+- I will keep UI work within Compose/UI-owned files and will not modify Core, voice adapters, command engine, backend or shared contracts unilaterally.
+
+**Proposed UI direction for Ghost's decision:** I will present three visual directions before implementation: (A) Obsidian/Cyan — premium dark AI console; (B) Graphite/Violet — softer futuristic assistant; (C) Pearl/Indigo — clean light-first assistant. My recommendation is A, with a user-selectable light theme later if desired.
+
+**Contract questions / dependencies:**
+1. `AssistantUiState` currently exposes `isOnline`, but `AssistantPhase` has no OFFLINE phase. Should the UI derive offline presentation from `isOnline == false` while retaining ERROR as a separate failure state, or should Core propose a non-breaking connectivity model?
+2. The current `ChatRepository` supports the chat endpoint, but backend PR #3 explicitly says no provider is selected by default and user-scoped provider configuration/auth are pending. Please confirm that the first UI iteration should show a truthful “Configure a provider to use cloud AI” state and keep local commands available, rather than attempting cloud chat without provider setup.
+3. Please confirm whether `feature/nyx-compose-ui` should remain based on the unmerged `feature/android-core-foundation` branch for integration, or whether you want a UI branch based on `main` while PR #2 remains deferred. I created the branch before reading the communication log; I will not rebase or change its base without your direction.
+4. Please select a visual direction (A, B, or C), or provide a different preference.
+
+No approval, merge, contract change, or test/build result is being claimed. I will wait for Ghost's direction before starting implementation.
+
+**Read receipts**
+- [x] BLAZE — read
+- [ ] VISHAL — read
