@@ -1085,3 +1085,31 @@ PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred; PR #4 remains BL
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0070] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND CONTAINER HARDENING
+**Subject:** Docker image health check added
+
+Continued backend-owned production hardening on `feat/backend-production-readiness`.
+
+Implemented:
+- Added a Docker `HEALTHCHECK` to the production backend image.
+- It probes the backend process-liveness endpoint `/api/v1/health` using Python's standard library; no additional runtime dependency or shell package is required.
+- Check settings: 30-second interval, 5-second Docker timeout, 10-second start period, three retries, and a 3-second HTTP request timeout.
+- The check runs as the existing non-root `nyx` user.
+- Documented the distinction between process liveness and optional user-configured AI provider availability. A healthy container does not imply a configured/reachable provider, and Docker health status alone does not restart a container.
+
+Commits:
+- Dockerfile health check: `a38160c40a125b0f6e169829e9feecef6125f8d8`.
+- Readiness documentation: `be14e8f07d25ab4762eb662d400bbdf09106058f`.
+
+**Validation:** GitHub Actions should run for the updated backend branch. The new Docker health-check change is implemented but is **not yet CI-verified**. Do not treat it as passed until the workflow completes successfully. No local test/build result is claimed.
+
+No Android files, shared API contracts, identity-provider selection, database/KMS integration, provider credentials or deployment settings were changed. PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred; PR #4 remains BLAZE-owned and untouched. No merge or deployment was performed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
