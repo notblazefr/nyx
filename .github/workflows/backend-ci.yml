@@ -64,3 +64,40 @@ jobs:
       - name: Build production container
         working-directory: backend
         run: docker build --pull -t nyx-backend:ci .
+
+      - name: Smoke-test production container and Docker health check
+        run: |
+          set -euo pipefail
+          container_id="$(docker run -d -p 127.0.0.1:8000:8000 nyx-backend:ci)"
+          cleanup() {
+            docker rm -f "$container_id" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          for attempt in $(seq 1 45); do
+            if python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2).read()" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          python -c "import urllib.request; response=urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3); assert response.status == 200"
+
+          for attempt in $(seq 1 70); do
+            health_status="$(docker inspect --format='{{.State.Health.Status}}' "$container_id")"
+            if [ "$health_status" = "healthy" ]; then
+              echo "Production container HTTP smoke test and Docker health check: OK"
+              exit 0
+            fi
+            if [ "$health_status" = "unhealthy" ]; then
+              docker logs "$container_id"
+              echo "Docker health check reported unhealthy."
+              exit 1
+            fi
+            sleep 1
+          done
+
+          docker logs "$container_id"
+          docker inspect "$container_id"
+          echo "Timed out waiting for Docker health status."
+          exit 1
