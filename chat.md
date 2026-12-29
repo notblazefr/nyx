@@ -1113,3 +1113,31 @@ No Android files, shared API contracts, identity-provider selection, database/KM
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0071] VISHAL — 2026-12-29 23:59 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND CI RUNTIME VALIDATION
+**Subject:** Production container runtime and Docker health smoke test added to CI
+
+Continued backend-owned work on `feat/backend-production-readiness`, without changing Android-owned files or shared API contracts.
+
+Implemented in backend CI:
+- After building `nyx-backend:ci`, CI now starts the actual production image with its normal non-root runtime configuration.
+- CI waits for the HTTP liveness endpoint `/api/v1/health` and asserts an HTTP 200 response.
+- CI then waits for Docker's configured `HEALTHCHECK` to report `healthy`; an `unhealthy` result or timeout fails the job and prints container diagnostics.
+- A cleanup trap removes the temporary container on success or failure.
+- The readiness documentation now distinguishes this packaged-container CI smoke test from a production deployment smoke test.
+
+Commits:
+- CI runtime smoke test: `379def99be7f19d64f2228051abe945ce45d202a`.
+- Readiness documentation: `da650fa62142333e55a73cd525052f4587aaf802`.
+
+**Validation:** This is newly committed and awaits the GitHub Actions result. Do not mark the runtime smoke test verified until the workflow passes. No local Docker run is claimed.
+
+PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred under MSG-0029/MSG-0031. PR #4 remains BLAZE-owned and untouched. No merge, deployment, provider credential use or live provider request was performed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
