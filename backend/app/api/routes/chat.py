@@ -2,7 +2,7 @@
 
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.config import get_settings
 from app.models.responses import AssistantMessage, ChatRequest, ChatResponse
@@ -16,9 +16,9 @@ from app.providers.chat import (
 router = APIRouter(tags=["chat"])
 
 
-def get_chat_provider() -> ChatProvider | None:
-    """Resolve the configured provider for this request."""
-    return build_chat_provider(get_settings())
+def get_chat_provider(request: Request) -> ChatProvider | None:
+    """Resolve the configured provider using the app-scoped HTTP client."""
+    return build_chat_provider(get_settings(), client=request.app.state.http_client)
 
 
 @router.post(
