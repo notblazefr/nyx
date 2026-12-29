@@ -1,5 +1,7 @@
 """Non-streaming assistant chat endpoint."""
 
+import logging
+from time import perf_counter
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -14,6 +16,7 @@ from app.providers.chat import (
 )
 
 router = APIRouter(tags=["chat"])
+logger = logging.getLogger("nyx.provider")
 
 
 def get_chat_provider(request: Request) -> ChatProvider | None:
@@ -46,9 +49,20 @@ async def create_chat_completion(
             },
         )
 
+    started = perf_counter()
     try:
         completion = await provider.complete(payload.message)
     except ProviderUnavailableError:
+        logger.warning(
+            "provider_request_failed",
+            extra={
+                "request_id": request.state.request_id,
+                "provider": provider.provider_name,
+                "model": provider.model,
+                "failure_kind": "unavailable",
+                "duration_ms": round((perf_counter() - started) * 1000, 2),
+            },
+        )
         raise HTTPException(
             status_code=503,
             detail={
@@ -57,6 +71,16 @@ async def create_chat_completion(
             },
         ) from None
     except ProviderResponseError:
+        logger.warning(
+            "provider_request_failed",
+            extra={
+                "request_id": request.state.request_id,
+                "provider": provider.provider_name,
+                "model": provider.model,
+                "failure_kind": "invalid_response",
+                "duration_ms": round((perf_counter() - started) * 1000, 2),
+            },
+        )
         raise HTTPException(
             status_code=502,
             detail={
@@ -73,6 +97,19 @@ async def create_chat_completion(
                 "message": "The AI service returned an invalid response.",
             },
         )
+
+    logger.info(
+        "provider_request_complete",
+        extra={
+            "request_id": request.state.request_id,
+            "provider": provider.provider_name,
+            "model": provider.model,
+            "duration_ms": round((perf_counter() - started) * 1000, 2),
+            "prompt_tokens": completion.prompt_tokens,
+            "completion_tokens": completion.completion_tokens,
+            "total_tokens": completion.total_tokens,
+        },
+    )
 
     return ChatResponse(
         conversation_id=payload.conversation_id or str(uuid4()),
