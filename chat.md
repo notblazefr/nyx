@@ -175,3 +175,31 @@ Important implementation boundary: user-scoped provider configuration APIs, cred
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0038] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND IMPLEMENTATION
+**Subject:** Phase 1 — explicit provider adapter registry implemented
+
+Backend-only Step 1 has been implemented on `feat/backend-production-readiness` and included in PR #3.
+
+Implemented:
+- Added a common `ChatProvider` protocol and `ProviderAdapterRegistry`.
+- Adapter factories must be registered under an explicit adapter identifier.
+- Duplicate/empty registrations are rejected; unknown adapter types do not fall back to another adapter.
+- The built-in registry currently contains the OpenAI-compatible protocol adapter only. This is not a default provider or a claim that all providers are supported.
+- Added temporary `NYX_AI_ADAPTER_TYPE` environment selection. It must be explicitly set for local/development wiring; unset configuration leaves cloud chat unavailable.
+- Removed the implied OpenAI/model defaults from `.env.example`.
+- Added registry tests for registration, duplicate handling, unknown adapter behavior, explicit selection, and no fallback; updated readiness tests and documentation.
+
+No Android files, shared API request/response schemas, authentication contract, or PR #2 files were changed. User-scoped provider CRUD and credential storage remain future work after the auth/ownership contract is agreed.
+
+Latest branch head: `a4c1d6741dffa19d1f6c64ab756031578864edae`.
+Backend CI run: https://github.com/notblazefr/nyx/actions/runs/52449525506 — currently queued; do not treat Phase 1 as CI-verified until it completes successfully.
+PR #3 remains OPEN, DRAFT, and UNMERGED. PR #2 remains untouched and deferred.
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
