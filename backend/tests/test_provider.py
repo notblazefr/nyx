@@ -17,7 +17,7 @@ from app.providers.chat import (
 
 @pytest.mark.asyncio
 async def test_provider_parses_chat_completion(monkeypatch) -> None:
-    async def fake_post(self, url, headers=None, json=None):
+    async def fake_post(self, url, headers=None, json=None, timeout=None):
         assert url == "https://example.test/v1/chat/completions"
         assert headers["Authorization"] == "Bearer test-secret"
         assert json["model"] == "test-model"
