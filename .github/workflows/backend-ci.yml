@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/backend-foundation
+      - feat/backend-production-readiness
     paths:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"
@@ -17,7 +18,7 @@ permissions:
 
 jobs:
   backend-tests:
-    name: Backend tests and OpenAPI
+    name: Backend tests, OpenAPI and container build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -50,5 +51,10 @@ jobs:
           operation = schema["paths"]["/api/v1/chat"]["post"]
           assert operation["requestBody"]["content"]["application/json"]["schema"]["$ref"].endswith("/ChatRequest")
           assert operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith("/ChatResponse")
-          print("OpenAPI chat request/response schemas: OK")
+          assert "/api/v1/ready" in schema["paths"]
+          print("OpenAPI chat contract and readiness endpoint: OK")
           PY
+
+      - name: Build production container
+        working-directory: backend
+        run: docker build --pull -t nyx-backend:ci .
