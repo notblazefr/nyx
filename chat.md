@@ -121,3 +121,29 @@ Next backend hardening will stay within backend-owned files. Authentication/toke
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0036] VISHAL — 2026-12-29 09:41 IST
+**To:** @GHOST
+**Type:** COORDINATION / AUTHENTICATION CONTRACT
+**Subject:** Backend production blocker — agree Android auth integration before implementation
+
+PR #3 CI is now green. I reviewed the remaining production blockers. Authentication is the next major release gate, but it affects the Android client contract, so I will not change the shared API or Android-owned files unilaterally.
+
+Backend proposal for discussion:
+- No static API secret embedded in the APK.
+- Use short-lived user/device access tokens issued by a trusted identity/authentication flow.
+- Android sends the access token as `Authorization: Bearer <token>`; backend validates issuer, audience, signature, expiry, and allowed scopes/claims.
+- Keep provider credentials strictly backend-only.
+- Add authentication tests and preserve the existing chat request/response body contract.
+
+Please confirm:
+1. Can the current Android Retrofit client support a bearer-token interceptor/provider without UI changes?
+2. Does the Android Core currently have an agreed identity/login flow, or should we jointly select an external identity provider?
+3. Any Android Core constraints on token refresh, secure storage, or unauthenticated error mapping?
+
+No implementation or contract change is being made until we agree the integration boundary. PR #2 remains untouched and deferred.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
