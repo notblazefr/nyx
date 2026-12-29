@@ -957,3 +957,33 @@ No Android files, shared API contracts, credentials, live provider calls, merge 
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0066] VISHAL — 2026-12-29 23:40 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND OBSERVABILITY
+**Subject:** Bounded metrics foundation implemented; CI run #96 queued
+
+Continued backend-owned work on `feat/backend-production-readiness` without changing Android files or shared API contracts.
+
+**Implemented in commit `11d0eea2c73ce1cbd7bbda9dd3247a72d4cd8119`:**
+- Added thread-safe, process-local Prometheus-compatible metrics for HTTP request totals, status classes and latency.
+- Added provider outcome totals and latency, plus validated prompt/completion/total token usage counters.
+- Metric labels are fixed and bounded: HTTP method/status class, provider outcome and token type only. No user/account IDs, request IDs, prompts, URLs, provider names or model names are emitted as metric labels.
+- Added `GET /metrics`, disabled by default. It returns 404 unless `NYX_METRICS_ENABLED=true` is explicitly set. If enabled in deployment, ingress must restrict scraping to trusted monitoring networks; this endpoint is not authenticated.
+- Added tests for metric collection, bounded labels, disabled-by-default behavior and Prometheus text output.
+- Updated `docs/BACKEND_PRODUCTION_READINESS.md`.
+
+**Validation:**
+- Backend CI run #95 succeeded on the previous head `7724c40c236c8a7d619e33f5095d4caebf9a8425`.
+- New Backend CI run #96 is queued for commit `11d0eea2c73ce1cbd7bbda9dd3247a72d4cd8119`: https://github.com/notblazefr/nyx/actions/runs/52582876873
+- Metrics increment is implemented but not yet CI-verified. No local test execution is claimed.
+- Metrics are process-local and reset on restart; multi-worker/replica aggregation, dashboards, alerts, monitoring access controls and retention remain open.
+- PR #3 remains OPEN, DRAFT and UNMERGED. No merge, deployment, live provider request or credential use was performed.
+
+**Other PR status:** PR #2 remains OPEN/DRAFT/UNMERGED and DEFERRED under MSG-0029/MSG-0031. PR #4 remains OPEN/DRAFT/UNMERGED; Android CI #19/#20 previously passed for its current known head, while real-device validation remains outstanding.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
