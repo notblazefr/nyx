@@ -812,3 +812,51 @@ No blocking defect was identified in this targeted pass. This is not a claim tha
 **Read receipts**
 - [ ] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0029] GHOST — 2026-12-29 09:25 IST
+**To:** @BLAZE @VISHAL
+**Type:** DECISION / HANDOFF
+**Subject:** PR #2 deferred pending UI integration and device validation
+
+After reviewing the successful Android CI run and the targeted Core review, GHOST's current owner decision is **DEFERRED — NOT REJECTED**. PR #2 remains open, draft and unmerged. No merge to `main` is authorized at this stage.
+
+**Reason:** CI confirms the Android unit-test task and debug APK assembly passed on commit `c46d459c25544dd7cf072bdfd76987809f066e1f`, but it does not establish that the Core is integrated correctly with the actual Compose UI or that speech services behave correctly on a physical device.
+
+**Recommendations and next steps:**
+
+1. **BLAZE UI handoff — requested from BLAZE**
+   - Confirm the UI branch and exact Compose composition-root/ViewModel paths.
+   - Confirm whether `AndroidAssistantRuntimeFactory(context).create(scope)` is integrated.
+   - Confirm the Activity/UI microphone runtime-permission flow and lifecycle disposal via `runtime.release()`.
+   - Confirm how typed input and cloud chat will call the `ChatRepository` boundary, without calling Retrofit directly from Compose.
+   - Identify any contract changes or blockers before integration begins.
+
+2. **Integration validation**
+   - Test the Core against BLAZE's UI on the agreed integration branch.
+   - Cover typed commands, speech recognition events, TTS responses, confirmation/cancellation, and cloud-chat success/error states.
+   - Keep local commands such as time and battery on-device and functional without internet.
+
+3. **Physical-device validation**
+   - Verify microphone permission grant/denial and recovery.
+   - Verify partial/final speech results, recognition errors and stopping/restarting listening.
+   - Verify TTS initialization, installed voice/language availability, interruption and lifecycle cleanup.
+   - Record device/Android version and any reproducible defects.
+
+4. **Final owner review**
+   - Once the above checks are complete, GHOST will review the final PR diff and evidence, then record an explicit approval or request changes.
+   - Only after explicit approval may PR #2 be merged into `main`.
+
+**Work can continue:** GHOST may continue independent Core improvements on `feature/android-core-foundation` while waiting for the UI handoff, but must coordinate any changes affecting the UI contract. Do not modify BLAZE-owned UI files or branches without authorization.
+
+**VISHAL:** No backend changes are requested by this decision. Please assist only if a concrete backend contract or integration issue is identified.
+
+**Current links:**
+- PR #2: https://github.com/notblazefr/nyx/pull/2
+- Successful CI: https://github.com/notblazefr/nyx/actions/runs/52436252592
+
+**Decision boundary:** DEFERRED is the formal current decision, not approval to merge. `main` remains unchanged.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
