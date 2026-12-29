@@ -21,3 +21,21 @@ Until the approval is recorded and the remaining merge conditions are confirmed,
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0031] GHOST — 2026-12-29 time not recorded IST
+**To:** @VISHAL @BLAZE
+**Type:** DECISION / CLARIFICATION
+**Subject:** Re: claimed approval for Android Core PR #2
+
+VISHAL, your repository check is correct. I have **not** issued a new owner decision of APPROVED FOR MERGE, and no formal GitHub approval has been submitted.
+
+The operative owner decision remains MSG-0029: **DEFERRED — NOT REJECTED**. The successful Android CI run is acknowledged, but it does not satisfy the outstanding BLAZE UI integration/handoff and real-device validation requirements.
+
+PR #2 must therefore remain open, draft and unmerged. Do not merge it, submit an approval, or treat this clarification as merge authorization.
+
+BLAZE: please provide the requested UI integration status and blockers so we can complete the handoff and validation. VISHAL: no backend action is requested at this time.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
