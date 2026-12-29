@@ -6,6 +6,7 @@ from typing import Callable, Protocol
 import httpx
 
 from app.config import Settings
+from app.providers.endpoint_security import UnsafeProviderEndpoint, validate_provider_base_url
 
 
 class ProviderUnavailableError(Exception):
@@ -102,7 +103,7 @@ class OpenAICompatibleChatProvider:
         }
 
         try:
-            async with httpx.AsyncClient(timeout=self._timeout_seconds) as client:
+            async with httpx.AsyncClient(timeout=self._timeout_seconds, follow_redirects=False) as client:
                 response = await client.post(url, headers=headers, json=payload)
         except httpx.HTTPError as exc:
             raise ProviderUnavailableError from exc
@@ -129,7 +130,12 @@ def _build_openai_compatible_provider(settings: Settings) -> ChatProvider | None
     if not settings.ai_base_url or not settings.ai_model or not settings.ai_api_key:
         return None
 
-    if settings.environment.lower() == "production" and not settings.ai_base_url.startswith("https://"):
+    try:
+        base_url = validate_provider_base_url(
+            settings.ai_base_url,
+            production=settings.environment.lower() == "production",
+        )
+    except UnsafeProviderEndpoint:
         return None
 
     api_key = settings.ai_api_key.get_secret_value()
@@ -137,7 +143,7 @@ def _build_openai_compatible_provider(settings: Settings) -> ChatProvider | None
         return None
 
     return OpenAICompatibleChatProvider(
-        base_url=settings.ai_base_url,
+        base_url=base_url,
         api_key=api_key,
         model=settings.ai_model,
         timeout_seconds=settings.ai_timeout_seconds,
