@@ -7,6 +7,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.config import get_settings
+from app.metrics import metrics
 from app.models.responses import AssistantMessage, ChatRequest, ChatResponse
 from app.providers.chat import (
     ChatProvider,
@@ -53,6 +54,8 @@ async def create_chat_completion(
     try:
         completion = await provider.complete(payload.message)
     except ProviderUnavailableError:
+        duration = perf_counter() - started
+        metrics.observe_provider_request("unavailable", duration)
         logger.warning(
             "provider_request_failed",
             extra={
@@ -60,7 +63,7 @@ async def create_chat_completion(
                 "provider": provider.provider_name,
                 "model": provider.model,
                 "failure_kind": "unavailable",
-                "duration_ms": round((perf_counter() - started) * 1000, 2),
+                "duration_ms": round(duration * 1000, 2),
             },
         )
         raise HTTPException(
@@ -71,6 +74,8 @@ async def create_chat_completion(
             },
         ) from None
     except ProviderResponseError:
+        duration = perf_counter() - started
+        metrics.observe_provider_request("invalid_response", duration)
         logger.warning(
             "provider_request_failed",
             extra={
@@ -78,7 +83,7 @@ async def create_chat_completion(
                 "provider": provider.provider_name,
                 "model": provider.model,
                 "failure_kind": "invalid_response",
-                "duration_ms": round((perf_counter() - started) * 1000, 2),
+                "duration_ms": round(duration * 1000, 2),
             },
         )
         raise HTTPException(
@@ -90,6 +95,7 @@ async def create_chat_completion(
         ) from None
 
     if not isinstance(completion.content, str) or not completion.content.strip():
+        metrics.observe_provider_request("invalid_response", perf_counter() - started)
         raise HTTPException(
             status_code=502,
             detail={
@@ -98,13 +104,21 @@ async def create_chat_completion(
             },
         )
 
+    duration = perf_counter() - started
+    metrics.observe_provider_request(
+        "success",
+        duration,
+        completion.prompt_tokens,
+        completion.completion_tokens,
+        completion.total_tokens,
+    )
     logger.info(
         "provider_request_complete",
         extra={
             "request_id": request.state.request_id,
             "provider": provider.provider_name,
             "model": provider.model,
-            "duration_ms": round((perf_counter() - started) * 1000, 2),
+            "duration_ms": round(duration * 1000, 2),
             "prompt_tokens": completion.prompt_tokens,
             "completion_tokens": completion.completion_tokens,
             "total_tokens": completion.total_tokens,

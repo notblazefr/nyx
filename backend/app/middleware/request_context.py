@@ -1,15 +1,17 @@
-"""Request correlation and privacy-safe access logging middleware."""
+"""Request correlation, privacy-safe access logging and metrics middleware."""
 
 import logging
 from time import perf_counter
 from typing import Any
 from uuid import uuid4
 
+from app.metrics import metrics
+
 logger = logging.getLogger("nyx.request")
 
 
 class RequestContextMiddleware:
-    """Assign an internal request ID and log metadata without request content."""
+    """Assign an internal request ID and record metadata without request content."""
 
     def __init__(self, app: Any) -> None:
         self.app = app
@@ -36,6 +38,8 @@ class RequestContextMiddleware:
         try:
             await self.app(scope, receive, send_with_request_id)
         finally:
+            duration = perf_counter() - started
+            metrics.observe_http_request(scope.get("method", ""), status_code, duration)
             logger.info(
                 "request_complete",
                 extra={
@@ -43,6 +47,6 @@ class RequestContextMiddleware:
                     "method": scope.get("method", ""),
                     "path": scope.get("path", ""),
                     "status_code": status_code,
-                    "duration_ms": round((perf_counter() - started) * 1000, 2),
+                    "duration_ms": round(duration * 1000, 2),
                 },
             )

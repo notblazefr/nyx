@@ -17,6 +17,7 @@ This checklist describes controls required before exposing the NYX cloud chat AP
 - [x] Initial endpoint validation rejects non-HTTPS and non-public destinations; connection-time SSRF enforcement is still a production blocker.
 - [x] Provider telemetry logs contain request ID, provider/model, duration and validated token counts only.
 - [x] Operational logs are newline-delimited JSON with UTC timestamp, severity, logger and event. An explicit allow-list controls serialized metadata; arbitrary `extra` fields are ignored.
+- [x] Process-local metrics record HTTP request totals/status classes/latency, provider outcomes/latency and validated token usage with bounded labels.
 
 ## Locked provider requirement
 
@@ -37,7 +38,7 @@ NYX has **no default AI provider or model**. Users may optionally add a supporte
 
 ## Observability — current scope
 
-The API writes one JSON object per line to stdout. Fields are UTC timestamp, level, logger, event, and only allow-listed request/provider metadata: request ID, HTTP method/path/status/duration, provider identifier/model, failure category and validated token counts. Prompts, request bodies, authorization headers, credentials, raw provider responses and arbitrary logging extras are not serialized by the formatter. This is a structured logging baseline, not a metrics or monitoring system. Central collection, retention, dashboards, alerts and access policy remain outstanding.
+The API writes one JSON object per line to stdout. Fields are UTC timestamp, level, logger, event, and only allow-listed request/provider metadata. In-process metrics use fixed, bounded labels only (HTTP method/status class, provider outcome and token type); no user/account ID, request ID, prompt, provider/model name or URL is a metric label. The `/metrics` scrape endpoint is disabled by default and returns 404 unless `NYX_METRICS_ENABLED=true` is explicitly set. When enabled, it must be restricted to trusted monitoring networks at the deployment ingress; it is not an authenticated public endpoint. Metrics are process-local and reset on restart; multi-worker/replica aggregation, dashboards, alerts, central log collection, retention and access policy remain outstanding.
 
 ## Release gates
 
