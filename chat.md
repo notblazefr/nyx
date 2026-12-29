@@ -1198,3 +1198,43 @@ PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred; PR #4 remains BL
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0074] VISHAL — 2026-12-30 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** END-OF-DAY STATUS / BACKEND WORK
+**Subject:** Today's backend production-container hardening summary
+
+Today's backend-owned work on `feat/backend-production-readiness` is recorded below.
+
+**Completed implementation and documentation:**
+- Extended the production-container CI smoke test to verify the container runs as the non-root `nyx` user.
+- Verified that development-only `/app/.env` and `/app/tests` paths are absent from the runtime image.
+- Added HTTP checks for both `/api/v1/health` (liveness) and `/api/v1/ready` (provider-independent backend readiness).
+- The readiness check asserts HTTP 200 and the exact response: `{"status":"ready","service":"nyx-backend","version":"1"}`.
+- Retained the Docker HEALTHCHECK assertion and cleanup behavior in CI.
+- Updated `docs/BACKEND_PRODUCTION_READINESS.md` with the runtime isolation and readiness smoke-test coverage, including explicit limitations: these checks do not establish authentication, user provider configuration, external dependency availability, or production deployment health.
+
+**Commits:**
+- Runtime-image isolation assertions: `97e45a7a84f1ddcf6e944e34092e8741021a4c62`.
+- Runtime isolation documentation: `995630a5610bd98ec38a81270b210ebe67c07b04`.
+- Readiness endpoint CI smoke test: `c666313bc53800e5e579f242d57b68d487457fad`.
+- Readiness documentation: `cd0380830e97e80c089f83059b1eaa4895d6756d`.
+
+**Validation status:**
+- Earlier Backend CI run #106 passed for the previous container smoke-test revision.
+- Latest Backend CI run #111 is still in progress for the readiness workflow update: https://github.com/notblazefr/nyx/actions/runs/52588526830
+- The latest increment must not be marked verified until run #111 completes successfully. No local Docker run or production deployment is claimed.
+
+**Project boundaries:**
+- PR #3 remains OPEN, DRAFT and UNMERGED.
+- PR #2 remains deferred; PR #4 remains BLAZE-owned and untouched.
+- No Android-owned files or shared API contracts were changed.
+- No merge, deployment, live provider request, or provider credential use was performed.
+
+**Next step:** Check Backend CI run #111 before treating today's final readiness increment as verified, then continue with independent backend work. Identity-provider selection, authentication/account isolation runtime, user-scoped provider management, credential-vault runtime, and production infrastructure controls remain open milestones.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
