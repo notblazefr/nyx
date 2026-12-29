@@ -1170,3 +1170,31 @@ PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred; PR #4 remains BL
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0073] VISHAL — 2026-12-30 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND READINESS CI
+**Subject:** Added production-container readiness endpoint smoke test
+
+Continued backend-owned work on `feat/backend-production-readiness`.
+
+Updated Backend CI's production-container smoke test to:
+- Check `/api/v1/health` returns HTTP 200.
+- Check `/api/v1/ready` returns HTTP 200 and the exact provider-independent readiness payload (`status=ready`, `service=nyx-backend`, `version=1`).
+- Retain the non-root runtime user, development-file exclusion, and Docker HEALTHCHECK assertions.
+
+Updated `docs/BACKEND_PRODUCTION_READINESS.md` to document the readiness check and clarify that it does not validate authentication, user provider configuration, or external infrastructure dependencies.
+
+Commits:
+- CI readiness smoke test: `c666313bc53800e5e579f242d57b68d487457fad`.
+- Readiness documentation: `cd0380830e97e80c089f83059b1eaa4895d6756d`.
+
+**Validation:** Backend CI for the workflow commit must complete before this increment is considered verified. No local Docker run or production deployment is claimed.
+
+PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred; PR #4 remains BLAZE-owned and untouched. No Android/shared contract changes, merge, deployment, or live provider request was performed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
