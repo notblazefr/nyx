@@ -19,6 +19,7 @@ This checklist describes controls required before exposing the NYX cloud chat AP
 - [x] Operational logs are newline-delimited JSON with UTC timestamp, severity, logger and event. An explicit allow-list controls serialized metadata; arbitrary `extra` fields are ignored.
 - [x] Process-local metrics record HTTP request totals/status classes/latency, provider outcomes/latency and validated token usage with bounded labels.
 - [x] Process-local sliding-window rate limiter for the unauthenticated chat endpoint, with bounded key storage, concurrency-safe admission and safe 429/Retry-After responses.
+- [x] Baseline HTTP response headers: no-store, nosniff, frame denial, no-referrer and restrictive CSP; HSTS remains an edge/TLS-termination responsibility.
 
 ## Locked provider requirement
 
@@ -36,6 +37,10 @@ NYX has **no default AI provider or model**. Users may optionally add a supporte
 - [ ] Metrics aggregation, dashboards, alert routing and incident runbooks.
 - [ ] Production TLS/edge protections, deployment hardening, rollback and smoke tests.
 - [ ] Privacy notice and provider-specific data-processing/retention disclosures.
+
+## HTTP response security headers
+
+Every HTTP response receives `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and a restrictive `Content-Security-Policy` that disables resource loading and framing. The middleware covers normal API responses, application errors and early request-size rejections. HSTS is deliberately not emitted by the application because TLS termination and public-hostname policy belong to the deployment edge; production ingress must configure HSTS after HTTPS is correctly enforced.
 
 ## Rate limiting — current scope
 
