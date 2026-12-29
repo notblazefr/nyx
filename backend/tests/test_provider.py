@@ -44,6 +44,36 @@ async def test_provider_parses_chat_completion(monkeypatch) -> None:
     assert result.content == "Hi there"
 
 
+
+@pytest.mark.asyncio
+async def test_provider_uses_injected_application_scoped_client(monkeypatch) -> None:
+    shared_client = httpx.AsyncClient(follow_redirects=False)
+    observed_clients = []
+
+    async def fake_post(self, url, headers=None, json=None, timeout=None):
+        observed_clients.append(self)
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "Pooled"}}]},
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+    provider = OpenAICompatibleChatProvider(
+        base_url="https://example.test/v1",
+        api_key="test-secret",
+        model="test-model",
+    )
+    provider.set_client(shared_client)
+
+    try:
+        result = await provider.complete("Hello")
+    finally:
+        await shared_client.aclose()
+
+    assert result.content == "Pooled"
+    assert observed_clients == [shared_client]
+
+
 @pytest.mark.asyncio
 async def test_provider_maps_rate_limit_to_unavailable(monkeypatch) -> None:
     async def fake_post(self, url, headers=None, json=None):
