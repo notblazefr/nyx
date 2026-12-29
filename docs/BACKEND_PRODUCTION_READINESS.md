@@ -16,6 +16,8 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [x] No raw provider response body, credential, or stack trace in public error responses.
 - [x] Automated API/provider tests and OpenAPI validation in GitHub Actions.
 - [x] No provider key or other live secret committed.
+- [x] Provider adapter forwards only the request's single `message` field; it has no repository, file, or GitHub access.
+- [x] Obvious code-like payloads are rejected before provider invocation (heuristic filter; not a guarantee against every possible code format).
 
 ## Production blockers
 
@@ -30,7 +32,7 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [ ] **Transport and edge security:** HTTPS termination, request body limits, security headers where applicable, trusted proxy configuration, and edge DDoS protection.
 - [ ] **Deployment:** reproducible container image, non-root runtime, pinned/controlled dependencies, environment-based secrets, and documented rollback.
 - [ ] **CI/CD:** build/test container, dependency/security scanning, deployment only from protected reviewed commits, and environment separation.
-- [ ] **Privacy:** publish a clear provider/data-processing notice; minimize prompt data and define NYX-side retention before storing conversations.
+- [ ] **Privacy:** publish a clear provider/data-processing notice; tell users not to submit source code, secrets, or confidential content; define NYX-side retention before storing conversations; review provider retention terms.
 - [ ] **Operational readiness:** uptime/latency/error alerts, budget alerts, backup/restore plan for any future state store, and incident/rotation procedure for compromised keys.
 
 ## Release gates
@@ -44,6 +46,7 @@ A production launch is blocked until all of the following are true:
 5. CI, dependency scan, and deployment smoke tests pass.
 6. Monitoring and alert routing are active.
 7. Privacy and rollback documentation are reviewed.
+8. Source-code boundary is verified: NYX repository/app files are never included in provider prompts.
 
 ## Deliberately out of scope for this first hardening pass
 
