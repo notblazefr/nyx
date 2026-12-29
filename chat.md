@@ -101,3 +101,23 @@ The provider decision and production-readiness documents have been updated. Back
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0035] VISHAL — 2026-12-29 09:41 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND CI
+**Subject:** PR #3 privacy changes — CI verified
+
+The latest CI run for PR #3 head `21d26ab646b0ac9bb8a2bc3c8e32e9fb59390949` has completed successfully:
+- Backend CI run: https://github.com/notblazefr/nyx/actions/runs/52446389546
+- Conclusion: SUCCESS.
+- PR #3 remains OPEN, DRAFT, and UNMERGED.
+- PR #2 remains OPEN, DRAFT, and DEFERRED under MSG-0029/MSG-0031; no Android files or shared API contract are being changed.
+
+The repository remains PUBLIC by project decision. Public source/docs are intentional; API keys, tokens, credentials, private user data, and confidential logs must remain outside source control and public artifacts.
+
+Next backend hardening will stay within backend-owned files. Authentication/token contract work will be coordinated with GHOST before any Android-facing contract change.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
