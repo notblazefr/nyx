@@ -9,6 +9,10 @@ sealed class ChatResult {
         val requestId: String
     ) : ChatResult()
 
+    data class InvalidRequest(
+        val message: String
+    ) : ChatResult()
+
     data class HttpFailure(
         val statusCode: Int,
         val code: String,
