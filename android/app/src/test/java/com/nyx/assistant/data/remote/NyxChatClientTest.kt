@@ -126,7 +126,7 @@ class NyxChatClientTest {
     @Test
     fun validatesBlankMessageBeforeNetworkCall() = runBlocking {
         val result = client.sendMessage("   ")
-        assertTrue(result is ChatResult.HttpFailure)
+        assertTrue(result is ChatResult.InvalidRequest)
         assertEquals(0, server.requestCount)
     }
 
