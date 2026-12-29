@@ -5,6 +5,11 @@ import logging
 from datetime import datetime, timezone
 from typing import Any
 
+_ALLOWED_EVENTS = {
+    "request_complete",
+    "provider_request_complete",
+    "provider_request_failed",
+}
 _ALLOWED_FIELDS = (
     "request_id",
     "method",
@@ -22,16 +27,17 @@ _HANDLER_MARKER = "_nyx_json_handler"
 
 
 class JsonLogFormatter(logging.Formatter):
-    """Serialize a small, explicit set of safe log fields as one JSON object."""
+    """Serialize only known event names and an explicit set of safe fields."""
 
     def format(self, record: logging.LogRecord) -> str:
+        event = record.getMessage()
         payload: dict[str, Any] = {
             "timestamp": datetime.fromtimestamp(
                 record.created, tz=timezone.utc
             ).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
             "level": record.levelname.lower(),
             "logger": record.name,
-            "event": record.getMessage(),
+            "event": event if event in _ALLOWED_EVENTS else "log_event",
         }
         for field in _ALLOWED_FIELDS:
             value = getattr(record, field, None)
