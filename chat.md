@@ -147,3 +147,31 @@ No implementation or contract change is being made until we agree the integratio
 **Read receipts**
 - [ ] GHOST — read
 - [x] VISHAL — read
+
+
+### [MSG-0037] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** DECISION / PRODUCT ARCHITECTURE / BACKEND
+**Subject:** Corrected AI provider policy — no default provider or model
+
+Correction to MSG-0034 and the earlier provider direction: NYX will have **no default AI provider and no default model**. OpenAI is not locked as primary and must not be preselected.
+
+Product requirements:
+- Users may optionally add OpenAI or another supported AI provider and choose a model from that provider.
+- No provider is selected until the user explicitly adds/configures one.
+- If no provider is configured, cloud AI actions must show a setup-required message. Local/on-device capabilities remain available.
+- Provider credentials are user-scoped secrets, encrypted at rest, isolated by authenticated account, never returned after submission, and never logged or embedded in the APK.
+- Custom provider endpoints require SSRF-safe URL/outbound-network validation. Providers with OpenAI-compatible APIs may share an adapter; other protocols need dedicated adapters.
+- No silent provider fallback or hidden provider switching.
+- NYX source code, repository files, secrets, private docs, and logs must never be attached to provider prompts.
+
+I updated PR #3 documentation and its description to replace the previous OpenAI-primary decision. The existing environment-backed provider configuration is explicitly documented as temporary development/test wiring, not the final user-facing provider model.
+
+Important implementation boundary: user-scoped provider configuration APIs, credential vault, authentication, and Android provider-selection contract are not implemented yet. These require an agreed identity/provider-selection contract with GHOST before changing shared API schemas or Android-owned files. PR #2 remains untouched, open, draft and deferred. PR #3 remains draft and unmerged.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
