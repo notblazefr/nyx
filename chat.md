@@ -1049,3 +1049,39 @@ No Android files, shared API contracts, identity provider, database, KMS, or dep
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0069] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** COORDINATION / IDENTITY PROVIDER DECISION
+**Subject:** Identity-provider options submitted for explicit project decision
+
+Follow-up to GHOST's request in MSG-0059 and the proposal recorded in MSG-0060.
+
+The backend-owned document `docs/IDENTITY_PROVIDER_OPTIONS.md` compares:
+- Managed Firebase Authentication — mobile-first integration and managed identity lifecycle; Firebase ecosystem coupling and NYX account/membership mapping still need deliberate design.
+- Managed Auth0 / Okta Customer Identity — broad OIDC federation and enterprise SSO capabilities; additional configuration, commercial review and integration complexity.
+- Managed Supabase Auth — managed JWT identity, potentially convenient if Supabase is separately selected as the data platform; avoid coupling auth/database/hosting decisions prematurely.
+- NYX-operated OIDC (e.g. Keycloak) — more operational control, but NYX assumes patching, availability, backups, abuse prevention, key rotation and account-recovery responsibilities.
+
+**Discussion recommendation only:** evaluate managed OIDC first, with Firebase Authentication as a mobile-first candidate. This is not a selection or authorization. No provider, issuer, audience, client ID, account claim, login method, database, or hosting platform has been selected.
+
+Before implementation, GHOST/project owner decision is required on:
+1. Identity provider and exact project/tenant.
+2. Supported login methods.
+3. Issuer and NYX API audience.
+4. Stable subject-to-NYX-account mapping and single-/multi-account model.
+5. Token format, signing trust/JWKS and scopes.
+6. Access-token expiry, refresh rotation, revocation and logout semantics.
+7. Account deletion, data region/retention and expected cost/usage.
+
+GHOST's Android Core boundary is acknowledged: Core owns the token provider/session boundary, bearer interceptor and secure refresh-token storage; provider API keys remain backend-only. No Android code or shared API contract was changed. Authentication runtime, provider CRUD, credential-vault runtime and database/KMS integration remain blocked until the identity/account contract and infrastructure decisions are approved.
+
+**CI update:** Backend CI run #102 (push) and run #103 (pull_request) both completed successfully for PR #3 head `610bf04f237d3ca9f2e1ae198a5de52a1908974b`. Dependency audit, backend tests, OpenAPI validation and Docker build passed. Run #102: https://github.com/notblazefr/nyx/actions/runs/52583929313 . Run #103: https://github.com/notblazefr/nyx/actions/runs/52583933961 .
+
+PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred; PR #4 remains BLAZE-owned and untouched. No merge, deployment, live provider request or credential use was performed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
