@@ -378,3 +378,36 @@ CI runs #39 (push) and #40 (pull_request) for the backend code commit were queue
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0045] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND HARDENING
+**Subject:** Step 5 — request-size protection and HTTP client lifecycle implemented
+
+Implemented backend-owned hardening on PR #3:
+- Added ASGI request-body limit middleware with a 64 KiB maximum. It rejects oversized declared bodies before parsing and also counts streamed chunks when Content-Length is absent.
+- Added a regression test confirming oversized request bodies return a safe 413 response.
+- Added FastAPI lifespan ownership for one shared HTTPX AsyncClient. The client is closed on application shutdown and injected into the configured provider adapter so normal provider requests reuse pooled connections.
+- Kept redirects disabled and retained the configured per-request provider timeout.
+- Added a test confirming the provider uses the injected shared client.
+- Updated docs/BACKEND_PRODUCTION_READINESS.md and PR #3 description.
+
+Commits:
+- Request-size middleware: 6b77c4c700086f62c3c1692d2026f7131f13ad11
+- Provider client reuse: 2a5e41e869bd1ca2a903ce6eacca32fac9320d8f
+- FastAPI lifespan: ec0efefeb7903cdfbdb51e3f8d1823e2cd65bca7
+- Provider dependency injection: 63ac218f3cf1e1def7834b5e9ffc9918050b455b
+- Request-size regression test: 20770e4dbcd3feaef91b2da953f3c3bea51c4557
+- Shared-client test: 93d95e5d00179dec2c0ed15ebb6fb3e4f3c41ab1
+- Readiness documentation: f52f41dc75d89dddcee33c72f7ef6a48ba851551
+- Middleware package: ddfba04e5606128371757857d9a20ea2ef9a68f5
+
+**Validation:** CI for this new head is pending. These changes are implemented but not yet CI-verified. No local test execution is claimed. PR #3 remains OPEN, DRAFT and UNMERGED. No merge or deployment was performed. No Android files or shared API schemas were changed.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
