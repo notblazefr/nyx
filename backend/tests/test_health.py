@@ -2,7 +2,7 @@
 
 from fastapi.testclient import TestClient
 
-from app.api.routes.health import get_settings
+from app.config import Settings
 from app.main import app
 
 client = TestClient(app)
@@ -22,13 +22,43 @@ def test_health_endpoint_returns_service_status() -> None:
 def test_readiness_returns_503_without_provider_configuration(monkeypatch) -> None:
     from app.api.routes import health
 
-    monkeypatch.setattr(health, "get_settings", lambda: get_settings().model_copy(update={
-        "ai_base_url": None,
-        "ai_api_key": None,
-        "ai_model": None,
-    }))
+    monkeypatch.setattr(
+        health,
+        "get_settings",
+        lambda: Settings(
+            _env_file=None,
+            ai_base_url=None,
+            ai_api_key=None,
+            ai_model=None,
+        ),
+    )
 
     response = client.get("/api/v1/ready")
 
     assert response.status_code == 503
-    assert response.json()["error"]["code"] == "http_error"
+    assert response.json()["error"]["code"] == "provider_unavailable"
+
+
+def test_readiness_reports_configured_provider_without_network_call(monkeypatch) -> None:
+    from app.api.routes import health
+
+    monkeypatch.setattr(
+        health,
+        "get_settings",
+        lambda: Settings(
+            _env_file=None,
+            environment="production",
+            ai_base_url="https://api.openai.com/v1",
+            ai_api_key="test-secret",
+            ai_model="test-model",
+        ),
+    )
+
+    response = client.get("/api/v1/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ready",
+        "provider": "openai-compatible",
+        "model": "test-model",
+    }
