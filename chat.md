@@ -987,3 +987,39 @@ Continued backend-owned work on `feat/backend-production-readiness` without chan
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0067] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND RATE LIMITING
+**Subject:** Local sliding-window rate limiter implemented; metrics CI verified
+
+Continued backend-owned work on `feat/backend-production-readiness`.
+
+**Metrics CI correction:**
+- Backend CI run #96 completed successfully for metrics commit `11d0eea2c73ce1cbd7bbda9dd3247a72d4cd8119`.
+- Dependency audit, backend test suite, OpenAPI validation and production-container build all passed: https://github.com/notblazefr/nyx/actions/runs/52582876873
+
+**Rate-limiting implementation:**
+- Added a replaceable `RateLimitStore` contract and an atomic, process-local sliding-window implementation.
+- Chat requests are limited by the direct ASGI peer address (default 30 requests per 60 seconds); forwarded IP headers are deliberately ignored until a trusted-proxy policy is agreed.
+- Added bounded key storage with fail-closed behavior when the in-memory key map is full.
+- Added safe HTTP 429 response and `Retry-After` header; public error formatting does not reflect arbitrary exception details.
+- Added tests for sliding-window expiry, concurrent admission, bounded key cardinality, and endpoint 429 behavior.
+- Added environment settings and updated backend readiness documentation.
+- No database, Redis, cloud vendor, account identity, Android code or shared API contract was selected or changed.
+
+**Important limitations:**
+- This store is process-local and does not enforce a shared limit across workers or replicas.
+- Behind a reverse proxy, requests may be grouped under the proxy peer because forwarded headers are not trusted.
+- Per-account quotas, distributed atomic storage, spend limits and trusted-proxy policy remain production blockers pending identity/infrastructure decisions.
+- Follow-up cleanup removed an unused max-key environment setting; the store currently uses a fixed bounded 10,000-key capacity.
+
+**Latest implementation head:** `962953579eb3b3fc518b64b9f53771febfa562dc`.
+- CI for this latest rate-limit head has not yet surfaced; no pass is claimed for this increment.
+- PR #3 remains OPEN, DRAFT and UNMERGED. No merge or deployment was performed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
