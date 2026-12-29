@@ -18,7 +18,7 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [x] Automated API/provider tests and OpenAPI validation in GitHub Actions.
 - [x] No provider key or other live secret committed.
 - [x] Provider adapter has no repository, file, or GitHub access.
-- [x] Obvious code-like payloads are rejected before provider invocation (heuristic filter; not a guarantee against every possible code format).
+- [x] Obvious code-like payloads are rejected before provider invocation (heuristic filter; not a guarantee against every possible code format).\n- [x] Provider endpoint URL validation rejects non-HTTPS URLs, credentials in URLs, query/fragment components, non-standard ports, local hostnames, IP literals and DNS answers in non-public ranges; HTTP redirects are disabled.
 
 ## Locked product requirement — user-configured providers only
 
@@ -37,7 +37,7 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [ ] **Provider configuration API:** design authenticated add/list/update/disable/delete operations for user-owned provider configurations. Do not expose stored credentials on read.
 - [ ] **Credential vault:** select managed encryption/key management, encrypt provider credentials at rest, define rotation and deletion, and prove account isolation.
 - [ ] **Provider adapters and model selection:** extend the explicit registry with tested adapters for selected provider protocols, then support user-selected models without any default.
-- [ ] **Custom endpoint security:** validate HTTPS in production; block loopback, private, link-local and cloud metadata IP ranges; defend against redirects, DNS rebinding and SSRF; constrain outbound ports/hosts.
+- [ ] **Custom endpoint security (partially implemented):** application validation rejects local/private/link-local/metadata destinations and mixed public/private DNS answers, and redirects are disabled. This is not yet a complete SSRF control: DNS can change between validation and connection. Before accepting arbitrary user-supplied endpoints in production, enforce network-layer egress restrictions or a vetted outbound proxy that resolves and pins destinations, blocks all non-public ranges, revalidates redirect targets, and restricts ports. Keep this release gate unchecked until that control is deployed and tested.
 - [ ] **Rate limiting:** enforce per-account limits and coarse IP-level limits at the edge. Use a shared store (for example Redis) for multi-instance deployments; an in-memory limiter alone is not sufficient.
 - [ ] **Spend controls:** cap output tokens and request size; implement per-user quotas and provider-specific spend visibility/limits where available.
 - [ ] **Provider configuration validation:** validate credentials and model availability safely without leaking provider errors or secrets.
@@ -51,7 +51,7 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [ ] **Privacy:** publish provider-specific data-processing notices; tell users not to submit source code, secrets, or confidential content; define NYX-side retention before storing conversations.
 - [ ] **Operational readiness:** uptime/latency/error alerts, budget/usage alerts, backup/restore plan for any future state store, and incident/credential-rotation procedure.
 
-## Release gates
+## Provider endpoint validation — current scope\n\nThe current validator runs when the temporary environment-backed adapter is constructed. It requires HTTPS, rejects URL userinfo/query/fragment and non-standard ports, rejects local/special-use hostnames and any DNS response containing a non-global address, and normalizes the base URL. HTTPX redirect following is explicitly disabled. DNS validation alone cannot eliminate rebinding/time-of-check-to-time-of-use risk because the HTTP client performs its own connection lookup. Do not treat this change as production approval for arbitrary custom endpoints; network egress enforcement remains mandatory.\n\n## Release gates
 
 A production launch is blocked until all of the following are true:
 
