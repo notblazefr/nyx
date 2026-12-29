@@ -36,6 +36,14 @@ Provider and model catalogs may be offered as convenience, but they must not for
 - Provider data handling differs by provider. Show the selected provider in the UI and publish a clear provider-specific data-processing notice. Do not promise zero processing or zero retention without evidence.
 - Do not enable persistent chat history or memory in the initial pilot unless separately approved and privacy-reviewed.
 
+## Backend adapter registry — Phase 1
+
+The backend now has a common `ChatProvider` protocol and an explicit `ProviderAdapterRegistry`. Adapter factories are registered under a named adapter type and instantiated only when that exact type is requested. The registry rejects duplicate/empty registrations and raises a controlled internal not-registered condition for unknown types. It never selects a first/only registered adapter as a default and never falls back to another adapter.
+
+The current built-in registry registers only the `openai-compatible` protocol adapter. This is a protocol implementation, not a default provider or a claim that all providers using the same protocol behave identically. Dedicated adapters are required for different provider protocols.
+
+The `NYX_AI_ADAPTER_TYPE` environment setting is temporary development/test wiring only. It must be explicitly set to `openai-compatible`; an absent or unknown value leaves cloud chat unavailable. This environment setting is not the final multi-user provider-selection mechanism.
+
 ## Architecture implications
 
 - The existing deployment-wide `NYX_AI_BASE_URL`, `NYX_AI_API_KEY`, and `NYX_AI_MODEL` configuration is only a temporary development/test adapter configuration. It is **not** the product provider-selection model and must not be treated as a default provider.
