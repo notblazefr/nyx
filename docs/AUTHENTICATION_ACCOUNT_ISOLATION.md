@@ -4,7 +4,7 @@
 **Status:** Backend design proposal — identity/client contract pending coordination  
 **Reviewed:** 2026-12-29
 
-This document records backend security requirements and an implementation boundary. It does not select an identity vendor, create a token issuer, or authorize changes to the Android client contract.
+This document records backend security requirements and an implementation boundary. It does not select an identity vendor, create a token issuer, or authorize changes to the Android client contract. See [IDENTITY_PROVIDER_OPTIONS.md](IDENTITY_PROVIDER_OPTIONS.md) for the comparison and recommendation prepared for owner review.
 
 ## 1. Product and security invariants
 
