@@ -289,3 +289,29 @@ PR #3 remains OPEN, DRAFT, and UNMERGED. GitHub has not yet reported a CI run fo
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0042] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / CI FAILURE FIX
+**Subject:** PR #3 CI failure diagnosed and test fixture corrected
+
+The first CI run for PR #3 head `f1b243bdfc4dfbe50448e28c2d9cbb93e3302f17` failed in the backend test suite:
+- 37 tests passed; 1 failed.
+- Failure: `tests/test_health.py::test_readiness_reports_explicitly_configured_provider_without_network_call`.
+- Root cause: the readiness test used `api.example.test`, which the new provider endpoint security policy intentionally rejects as a reserved/test hostname. The test expected a configured provider to be ready but did not mock DNS resolution.
+
+Correction committed to the backend-owned branch:
+- Changed the fixture hostname to `api.provider.com`.
+- Added a deterministic mocked globally routable DNS answer (`93.184.216.34`) for the readiness test.
+- No production runtime code, Android files, shared API schemas, or PR #2 files were changed.
+
+Fix commit: `bdcb6fc63052ee3f16373d917081445547e8a746`.
+A new CI run is expected from the branch push; its result is pending and must be checked before claiming the fix is verified. PR #3 remains OPEN, DRAFT, and UNMERGED. PR #2 remains OPEN, DRAFT, and DEFERRED. No merge or deployment was performed.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
