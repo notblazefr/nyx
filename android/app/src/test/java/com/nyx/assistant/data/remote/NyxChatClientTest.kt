@@ -1,5 +1,6 @@
 package com.nyx.assistant.data.remote
 
+import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
@@ -7,7 +8,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import kotlinx.coroutines.runBlocking
 
 class NyxChatClientTest {
     private lateinit var server: MockWebServer
@@ -68,6 +68,22 @@ class NyxChatClientTest {
     }
 
     @Test
+    fun mapsProviderError() = runBlocking {
+        server.enqueue(
+            MockResponse().setResponseCode(502).setBody(
+                """{"error":{"code":"provider_error","message":"untrusted detail"}}"""
+            )
+        )
+
+        val result = client.sendMessage("Hello")
+        assertTrue(result is ChatResult.HttpFailure)
+        result as ChatResult.HttpFailure
+        assertEquals(502, result.statusCode)
+        assertEquals("provider_error", result.code)
+        assertEquals("The AI service returned an invalid response.", result.message)
+    }
+
+    @Test
     fun mapsValidationError() = runBlocking {
         server.enqueue(
             MockResponse().setResponseCode(422).setBody(
@@ -78,6 +94,21 @@ class NyxChatClientTest {
         val result = client.sendMessage("Hello")
         assertTrue(result is ChatResult.HttpFailure)
         assertEquals("validation_error", (result as ChatResult.HttpFailure).code)
+    }
+
+    @Test
+    fun doesNotReflectUnknownServerErrorDetails() = runBlocking {
+        server.enqueue(
+            MockResponse().setResponseCode(500).setBody(
+                """{"error":{"code":"internal_error","message":"secret upstream detail"}}"""
+            )
+        )
+
+        val result = client.sendMessage("Hello")
+        assertTrue(result is ChatResult.HttpFailure)
+        result as ChatResult.HttpFailure
+        assertEquals("http_error", result.code)
+        assertEquals("The request could not be completed.", result.message)
     }
 
     @Test
