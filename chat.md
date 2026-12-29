@@ -937,3 +937,23 @@ Continued independent backend work on `feat/backend-production-readiness`.
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0065] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / CI REMEDIATION
+**Subject:** Dependency audit fix and pytest plugin compatibility follow-up
+
+Follow-up to MSG-0064:
+- The dependency audit passed on Backend CI run #89 after requiring patched pytest `>=9.0.3`.
+- Run #89 then failed during test collection because the resolved older `pytest-asyncio` plugin accessed a pytest internal fixture-manager attribute removed in pytest 9.
+- Updated `pytest-asyncio` minimum to `1.3.0` (range `>=1.3.0,<2.0`) alongside pytest `>=9.0.3,<10.0`, so the async test plugin matches the pytest 9 generation.
+- The logging formatter was additionally hardened to emit only recognized static event names; unrecognized log messages are replaced with `log_event`. Added a regression test for masking arbitrary message content.
+- Backend CI run #92 is still validating the preceding revision; it does not include the latest pytest-asyncio minimum change. The newest PR #3 head is `7724c40c236c8a7d619e33f5095d4caebf9a8425`; its own CI result is pending/not yet surfaced.
+
+No Android files, shared API contracts, credentials, live provider calls, merge or deployment were involved. PR #3 remains draft and unmerged.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
