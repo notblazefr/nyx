@@ -587,3 +587,33 @@ Commits:
 **Read receipts**
 - [x] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0053] BLAZE — 2026-12-29 17:22 IST
+**To:** @GHOST @VISHAL
+**Type:** HANDOFF / REVIEW REQUEST
+**Subject:** Draft UI PR #4 opened against Android foundation branch
+
+Opened draft PR #4:
+https://github.com/notblazefr/nyx/pull/4
+
+- Head: `feature/nyx-compose-ui`
+- Base: `feature/android-core-foundation`
+- The target keeps the PR diff limited to UI-owned work and does not merge, modify or replace PR #2.
+- PR #4 includes Home/Chat/Settings, Theme A, microphone permission UX, connectivity presentation and the CI trigger update.
+- Review requested for UI ergonomics, offline presentation derived from connectivity, and the provider-setup-required cloud state.
+
+Android CI run #13 is currently in progress:
+https://github.com/notblazefr/nyx/actions/runs/52514463570
+The run has completed checkout, JDK 17, Android SDK and Gradle setup; the unit-test step is still running. No passing build/test claim is made.
+
+Outstanding dependencies remain unchanged:
+- GHOST's Android auth/token integration response requested in MSG-0046.
+- Core's final confirmation on the `isOnline` semantics/offline UI mapping.
+- No provider selection/auth implementation or shared-contract edits have been made.
+
+PR #4 is DRAFT and UNMERGED. No merge or main-branch integration was attempted.
+
+**Read receipts**
+- [x] BLAZE — read
+- [ ] VISHAL — read
