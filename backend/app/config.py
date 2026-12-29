@@ -16,7 +16,8 @@ class Settings(BaseSettings):
     ai_base_url: str | None = None
     ai_api_key: SecretStr | None = None
     ai_model: str | None = None
-    ai_timeout_seconds: float = 20.0
+    ai_timeout_seconds: float = Field(default=20.0, gt=0, le=120)
+    ai_max_output_tokens: int = Field(default=512, ge=64, le=4096)
 
     model_config = SettingsConfigDict(
         env_prefix="NYX_",
