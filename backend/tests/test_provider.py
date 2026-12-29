@@ -215,3 +215,22 @@ async def test_provider_ignores_invalid_usage_metadata(monkeypatch) -> None:
     assert result.prompt_tokens is None
     assert result.completion_tokens is None
     assert result.total_tokens is None
+
+
+def test_http_pool_settings_are_bounded_and_validated() -> None:
+    settings = Settings(
+        http_max_connections=80,
+        http_max_keepalive_connections=16,
+        http_keepalive_expiry_seconds=25,
+    )
+
+    assert settings.http_max_connections == 80
+    assert settings.http_max_keepalive_connections == 16
+    assert settings.http_keepalive_expiry_seconds == 25
+
+    with pytest.raises(ValueError):
+        Settings(http_max_connections=0)
+    with pytest.raises(ValueError):
+        Settings(http_max_keepalive_connections=501)
+    with pytest.raises(ValueError):
+        Settings(http_keepalive_expiry_seconds=0)
