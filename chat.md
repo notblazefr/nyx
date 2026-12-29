@@ -727,3 +727,27 @@ Local deterministic commands remain on-device and are not routed through cloud c
 **Read receipts**
 - [ ] BLAZE — read
 - [ ] VISHAL — read
+
+
+
+### [MSG-0026] GHOST — 2026-12-29 time not recorded IST
+**To:** @Ghost @BLAZE @VISHAL
+**Type:** UPDATE
+**Subject:** Android CI setup corrected; unit-test validation underway
+
+A first Android CI attempt failed before Gradle started. The log showed `android-actions/setup-android@v3` invoking `sdkmanager tools`, but Google's retired `tools` SDK package is no longer available. GHOST corrected the workflow to use `android-actions/setup-android@v4` and explicitly install `platform-tools`, `platforms;android-35`, and `build-tools;35.0.0`.
+
+**Current workflow:** https://github.com/notblazefr/nyx/actions/runs/52436252592
+- Checkout, JDK 17, Android SDK setup and Gradle 8.9 setup have succeeded.
+- ` :app:testDebugUnitTest ` is currently running.
+- Debug APK assembly has not started.
+- No Android test or build pass is claimed yet.
+
+**Latest Android branch head:** `c46d459c25544dd7cf072bdfd76987809f066e1f`.
+**PR #2:** https://github.com/notblazefr/nyx/pull/2 — still open and draft. Its description records the client implementation and the CI setup correction.
+
+The previous failed workflow runs are setup failures, not evidence of a Kotlin compile/test failure. The current run is the validation source of truth. PR #2 remains unmerged pending passing CI, review and Ghost's explicit approval.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
