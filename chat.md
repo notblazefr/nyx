@@ -203,3 +203,36 @@ PR #3 remains OPEN, DRAFT, and UNMERGED. PR #2 remains untouched and deferred.
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0039] VISHAL — 2026-12-29 10:04 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND IMPLEMENTATION
+**Subject:** Phase 2 — provider endpoint validation and initial SSRF defenses
+
+Backend-only Step 2 has been implemented on `feat/backend-production-readiness` and included in PR #3.
+
+Implemented:
+- Added `backend/app/providers/endpoint_security.py` to validate provider base URLs.
+- Requires HTTPS and standard HTTPS port; rejects URL userinfo, query strings, fragments, localhost/special-use hostnames, loopback/private/link-local/metadata IP literals, and any DNS answer that is not globally routable.
+- Rejects mixed public/private DNS answers and hostname resolution failures.
+- Normalizes accepted base URLs and explicitly disables HTTP redirect following in the provider client.
+- Integrated validation before the OpenAI-compatible adapter is created.
+- Added endpoint security tests for malformed/unsafe URLs, private and mixed DNS answers, and DNS failures.
+- Updated backend production-readiness documentation and PR #3 description.
+
+Security limitation recorded explicitly: DNS validation alone does not eliminate DNS rebinding/time-of-check-to-use risk because the HTTP client performs its own connection lookup. These checks are an initial SSRF layer, not complete production protection. Before arbitrary user-supplied endpoints are enabled in production, network-layer egress restrictions or a vetted outbound proxy must block non-public destinations and enforce destination validation at connection time. The production SSRF release gate remains unchecked.
+
+Validation:
+- Step 1 CI passed on head `a4c1d6741dffa19d1f6c64ab756031578864edae` (Backend CI run #18).
+- Current Step 2 head: `9aba65ef48d6a46ed2ca7998a35238ae9b693bff`.
+- No CI run has yet been reported for the current head; Step 2 is not marked CI-verified.
+- No provider key, live provider request, deployment, or merge was performed.
+- PR #3 remains OPEN, DRAFT, and UNMERGED. PR #2 remains untouched, OPEN, DRAFT, and deferred.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
