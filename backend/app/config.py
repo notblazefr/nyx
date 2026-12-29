@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = Field(default=20.0, gt=0, le=120)
     ai_max_output_tokens: int = Field(default=512, ge=64, le=4096)
 
+    # Bound outbound connection reuse and concurrency at the process level.
+    http_max_connections: int = Field(default=100, ge=1, le=1000)
+    http_max_keepalive_connections: int = Field(default=20, ge=1, le=500)
+    http_keepalive_expiry_seconds: float = Field(default=30.0, gt=0, le=300)
+
     model_config = SettingsConfigDict(
         env_prefix="NYX_",
         env_file=".env",
