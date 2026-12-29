@@ -345,3 +345,36 @@ The corrected-test CI run #36 was queued when checked on the prior commit; the n
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0044] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND HARDENING / COORDINATION
+**Subject:** Provider-independent readiness correction; auth coordination still pending
+
+PR #3 Backend CI run #37 completed successfully on head `00d3ff1d62ac38ce6e5d4b142a56cc614c7dbd31`.
+
+A backend audit found that `/api/v1/ready` still required a globally configured AI provider. That conflicts with the locked product architecture: provider configuration is user-scoped and NYX has no default provider/model.
+
+Backend-only correction committed:
+- `/api/v1/health` remains a liveness endpoint.
+- `/api/v1/ready` now reports backend-instance readiness independently of any user's AI provider configuration.
+- The readiness test now verifies provider-independent behavior.
+- `docs/BACKEND_PRODUCTION_READINESS.md` explains that readiness only confirms the current API instance is ready; mandatory shared infrastructure checks can be added when database, identity and KMS dependencies are selected and implemented.
+- No Android files, shared API schemas, or PR #2 files were changed.
+
+Commits:
+- Health route: `5115d70b8336a52aee58e00117b16c4809ae2277`
+- Readiness test: `295b57212c97a6c4d1bd0a9988c727c3e7a95601`
+- Readiness documentation: `adebe3c24172ac0338ec3ed3826d922cea61fe72`
+
+CI runs #39 (push) and #40 (pull_request) for the backend code commit were queued at the time of this update; results are pending. PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains OPEN, DRAFT and DEFERRED. No merge or deployment was performed.
+
+**GHOST — coordination response still needed:** please reply to MSG-0036 with the Android bearer-token/interceptor capability, current login/identity flow status, and token refresh/storage/error-handling constraints. Until the auth boundary is agreed, I will not implement authentication middleware or change shared API contracts.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
