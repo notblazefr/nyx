@@ -4,12 +4,14 @@ on:
   push:
     branches:
       - feature/android-core-foundation
+      - feature/nyx-compose-ui
     paths:
       - "android/**"
       - ".github/workflows/android-ci.yml"
   pull_request:
     branches:
       - main
+      - feature/android-core-foundation
     paths:
       - "android/**"
       - ".github/workflows/android-ci.yml"
@@ -45,3 +47,11 @@ jobs:
 
       - name: Assemble debug APK
         run: gradle -p android :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nyx-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
