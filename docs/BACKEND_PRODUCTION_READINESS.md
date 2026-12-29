@@ -58,3 +58,5 @@ Production remains blocked until authentication/account isolation, provider CRUD
 ## Container health check
 
 The production Docker image defines a Docker `HEALTHCHECK` against the backend's process-liveness endpoint at `/api/v1/health`. It uses the Python standard library, so no additional runtime package or shell dependency is introduced. The check runs as the existing non-root `nyx` user, with a 3-second request timeout, 30-second interval, 5-second Docker timeout, 10-second start period and three retries. This reports whether the HTTP process is responding; it does not prove that a user's optional AI provider is configured or reachable. The orchestrator must be configured to observe container health and apply its own restart/traffic policy; Docker health status alone does not restart a container.
+
+Backend CI now also starts the built production image, verifies an HTTP 200 response from `/api/v1/health`, and waits for Docker to report the container as healthy. This exercises the packaged runtime and image health check in CI; it is not a deployment or production-environment smoke test.
