@@ -21,7 +21,12 @@ class MockProvider:
 
     async def complete(self, message: str) -> ChatCompletion:
         assert message == "Hello NYX"
-        return ChatCompletion(content="Hello. How can I help?")
+        return ChatCompletion(
+            content="Hello. How can I help?",
+            prompt_tokens=4,
+            completion_tokens=6,
+            total_tokens=10,
+        )
 
 
 class UnavailableProvider:
@@ -47,7 +52,7 @@ def client() -> Iterator[TestClient]:
         yield test_client
 
 
-def test_chat_success_matches_v1_contract(client: TestClient) -> None:
+def test_chat_success_matches_v1_contract(client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
     app.dependency_overrides[get_chat_provider] = lambda: MockProvider()
     try:
         response = client.post(
@@ -67,6 +72,17 @@ def test_chat_success_matches_v1_contract(client: TestClient) -> None:
     assert body["provider"] == "openai-compatible"
     assert body["model"] == "test-model"
     assert body["request_id"] == response.headers["x-request-id"]
+    provider_record = next(
+        record for record in caplog.records
+        if record.getMessage() == "provider_request_complete"
+    )
+    assert provider_record.request_id == body["request_id"]
+    assert provider_record.provider == "openai-compatible"
+    assert provider_record.model == "test-model"
+    assert provider_record.prompt_tokens == 4
+    assert provider_record.completion_tokens == 6
+    assert provider_record.total_tokens == 10
+    assert "Hello NYX" not in provider_record.getMessage()
 
 
 def test_chat_preserves_supplied_conversation_id(client: TestClient) -> None:
