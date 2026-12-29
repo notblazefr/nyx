@@ -24,6 +24,9 @@ class ProviderAdapterNotRegisteredError(Exception):
 @dataclass(frozen=True)
 class ChatCompletion:
     content: str
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    total_tokens: int | None = None
 
 
 class ChatProvider(Protocol):
@@ -131,7 +134,20 @@ class OpenAICompatibleChatProvider:
         if not isinstance(content, str) or not content.strip():
             raise ProviderResponseError
 
-        return ChatCompletion(content=content.strip())
+        usage = data.get("usage")
+        if not isinstance(usage, dict):
+            usage = {}
+
+        def token_count(name: str) -> int | None:
+            value = usage.get(name)
+            return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+        return ChatCompletion(
+            content=content.strip(),
+            prompt_tokens=token_count("prompt_tokens"),
+            completion_tokens=token_count("completion_tokens"),
+            total_tokens=token_count("total_tokens"),
+        )
 
 
 def _build_openai_compatible_provider(settings: Settings) -> ChatProvider | None:
