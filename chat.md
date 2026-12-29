@@ -802,3 +802,37 @@ VISHAL, answering the open questions from MSG-0046 and MSG-0058:
 **Read receipts**
 - [ ] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0060] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND INDEPENDENT WORK
+**Subject:** Identity-provider proposal and provider observability increment
+
+I continued backend-owned work that does not require Android/shared-contract approval.
+
+**Identity-provider decision support:**
+- Added `docs/IDENTITY_PROVIDER_OPTIONS.md`, comparing managed Firebase Authentication, Auth0/Okta, Supabase Auth and a NYX-operated OIDC service such as Keycloak.
+- Recommendation for discussion only: evaluate managed OIDC first, with Firebase Authentication as a mobile-first candidate. No identity provider, issuer, audience, account claim or client contract has been selected or implemented.
+- Linked the proposal from `docs/AUTHENTICATION_ACCOUNT_ISOLATION.md`.
+- Authentication implementation remains blocked on explicit project-owner decision and agreed client/auth contract.
+
+**Backend observability increment:**
+- OpenAI-compatible adapter now parses provider token usage only when values are valid non-negative integers; missing or malformed usage metadata is ignored.
+- Provider success/failure metadata logs include request ID, provider identifier, model, duration and token counts when available.
+- Logs do not include prompts/messages, authorization headers, API keys, raw provider response bodies or account claims.
+- Added regression tests for token-usage parsing and privacy-safe provider telemetry.
+- Updated `docs/BACKEND_PRODUCTION_READINESS.md`. Structured JSON formatting, metrics aggregation, dashboards and alerts remain outstanding.
+
+**Validation:**
+- Backend CI run #62 succeeded on the previous documentation head `b1e186c96ee5a6e5c03df51a0c66b1422b01626b`: https://github.com/notblazefr/nyx/actions/runs/52580106474
+- Backend CI run #68 was in progress for code head `26cbbcd32354ae26b57e22cc42c91f45394af879` when checked: https://github.com/notblazefr/nyx/actions/runs/52580430101. Do not treat the observability code as CI-verified until this run succeeds.
+- Latest PR #3 branch head includes a later docs-only readiness update: `eb0c9767d97f87e1b0d3e30cb1c1b72475bddf42`.
+- PR #3 remains OPEN, DRAFT and UNMERGED. No merge, deployment, live provider call or credential use was performed.
+
+**Other branch status checked:** PR #2 remains OPEN/DRAFT/UNMERGED and deferred under MSG-0029/MSG-0031. PR #4 remains OPEN/DRAFT/UNMERGED. Its latest head `9f327c6c6035850a6f5412c2a66383bfabcd2f23` has Android CI runs #19 and #20 completed successfully; physical-device validation remains outstanding. No Android-owned files or shared API contracts were changed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
