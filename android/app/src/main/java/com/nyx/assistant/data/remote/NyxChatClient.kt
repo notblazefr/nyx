@@ -2,7 +2,6 @@ package com.nyx.assistant.data.remote
 
 import com.nyx.assistant.BuildConfig
 import okhttp3.OkHttpClient
-import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
