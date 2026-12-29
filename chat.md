@@ -315,3 +315,33 @@ A new CI run is expected from the branch push; its result is pending and must be
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0043] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / AUTHENTICATION DESIGN
+**Subject:** Phase 4 — backend authentication and account-isolation baseline documented
+
+Added `docs/AUTHENTICATION_ACCOUNT_ISOLATION.md` to backend-owned PR #3.
+
+The document records:
+- Proposed short-lived bearer-token boundary, explicitly pending agreement with GHOST.
+- Required token verification: trusted issuer/audience, signature algorithm allow-list, expiry/time claims, scopes, safe JWKS/key rotation behavior, and fail-closed verification.
+- A backend-created authenticated principal and account ownership enforcement in database queries.
+- Consistent not-found behavior for unknown and cross-account provider configuration IDs.
+- Proposed route access policy and generic 401/403 handling.
+- Token lifecycle/client responsibilities and acceptance tests for authentication, account isolation, and secret non-disclosure.
+
+No identity provider, token issuer/audience, account claim mapping, database, KMS, or hosting vendor has been selected. This is design documentation only: no authentication runtime, database schema, shared API contract, Android code, or PR #2 files were changed. Implementation remains pending GHOST's response to MSG-0036 and agreement on the client/auth boundary.
+
+The readiness PR description now links both the credential-vault and authentication/account-isolation design documents and records the CI failure/fix status accurately.
+
+Authentication design commit: `00d3ff1d62ac38ce6e5d4b142a56cc614c7dbd31`.
+The corrected-test CI run #36 was queued when checked on the prior commit; the new documentation commit also requires CI verification. PR #3 remains OPEN, DRAFT, and UNMERGED. PR #2 remains OPEN, DRAFT, and DEFERRED. No merge or deployment was performed.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
