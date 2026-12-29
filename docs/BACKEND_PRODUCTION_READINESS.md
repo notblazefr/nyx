@@ -11,7 +11,8 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [x] FastAPI service separated from the Android application.
 - [x] Versioned `/api/v1/chat` and `/api/v1/health` routes.
 - [x] Pydantic request/response validation.
-- [x] Provider adapter boundary exists; current environment-backed single-provider wiring is a development/test mechanism only, not a product default.
+- [x] Provider protocol and explicit adapter registry exist; adapter creation requires an exact configured adapter type, with no default or fallback.
+- [x] OpenAI-compatible adapter remains one optional protocol adapter; other protocols require dedicated implementations.
 - [x] Upstream timeout and safe mapping of provider failures.
 - [x] No raw provider response body, credential, or stack trace in public error responses.
 - [x] Automated API/provider tests and OpenAPI validation in GitHub Actions.
@@ -35,7 +36,7 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [ ] **Authentication / account identity:** agree a real user identity and short-lived token flow with Android Core. Never rely on a static secret embedded in the APK.
 - [ ] **Provider configuration API:** design authenticated add/list/update/disable/delete operations for user-owned provider configurations. Do not expose stored credentials on read.
 - [ ] **Credential vault:** select managed encryption/key management, encrypt provider credentials at rest, define rotation and deletion, and prove account isolation.
-- [ ] **Provider adapters and model selection:** support OpenAI as an optional provider, other provider protocols through adapters, and user-selected models without any default.
+- [ ] **Provider adapters and model selection:** extend the explicit registry with tested adapters for selected provider protocols, then support user-selected models without any default.
 - [ ] **Custom endpoint security:** validate HTTPS in production; block loopback, private, link-local and cloud metadata IP ranges; defend against redirects, DNS rebinding and SSRF; constrain outbound ports/hosts.
 - [ ] **Rate limiting:** enforce per-account limits and coarse IP-level limits at the edge. Use a shared store (for example Redis) for multi-instance deployments; an in-memory limiter alone is not sufficient.
 - [ ] **Spend controls:** cap output tokens and request size; implement per-user quotas and provider-specific spend visibility/limits where available.
