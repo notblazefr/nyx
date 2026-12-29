@@ -1,66 +1,65 @@
-# NYX AI Provider Decision
+# NYX AI Provider Architecture Decision
 
-**Status:** LOCKED — primary provider for the initial NYX pilot
+**Status:** PRODUCT DECISION LOCKED — user-configured providers only
 **Decision owner:** VISHAL (backend)
 **Decision date:** 2026-12-29
 
 ## Decision
 
-Use the **OpenAI API with `gpt-5.4-mini-2026-03-17`** as the primary cloud chat model for the first NYX pilot.
+NYX has **no default AI provider and no default cloud model**. NYX must not silently select OpenAI, Gemini, Anthropic, or any other provider.
 
-This is a provider/model selection decision only. It does not authorize production credentials, billing activation, deployment, or launch. Those remain separate release gates.
+A user may optionally add and configure an AI provider and choose a model offered by that provider. OpenAI is one optional choice, not the primary or preselected provider. Other providers and models must be supported through provider adapters.
 
-Keep the existing provider adapter boundary and make provider/model selection deployment configuration. The API key must remain backend-only in a secret manager. Never place it in Android, source control, CI logs, issue comments, or client-visible configuration.
+If a user has not configured a provider, local/on-device NYX capabilities continue to work. A cloud-AI action must explain that provider setup is required and guide the user to add one; it must not silently fall back to a provider.
 
-## Why this candidate
+## User-facing provider configuration
 
-- It supports the existing `POST /v1/chat/completions` protocol used by the backend adapter.
-- OpenAI lists the model as suitable for high-volume workloads and documents Chat Completions support.
-- Published standard text-token pricing at the time of review: **US$0.75 per 1M input tokens and US$4.50 per 1M output tokens**.
-- A dated model snapshot provides a reproducible model identifier.
+The intended settings experience allows a user to:
+- Add a provider connection.
+- Choose a supported provider/integration type.
+- Enter a provider display name where useful, API base URL for custom compatible endpoints, model identifier, and API key/credential.
+- Validate the configuration without exposing the credential.
+- Select, edit, disable, or delete a configured provider.
+- Choose which configured provider/model is used for cloud chat.
 
-Official references:
-- [GPT-5.4 mini model details and pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
-- [OpenAI API pricing](https://developers.openai.com/api/docs/pricing)
-- [Create Chat Completion API](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+Provider and model catalogs may be offered as convenience, but they must not force a default selection. Custom OpenAI-compatible endpoints should be supported, with explicit adapters for providers whose API protocol differs.
 
-## Privacy and source-code boundary — mandatory
+## Security and privacy requirements
 
-NYX must **never send its own repository source code, Android source files, backend source files, build files, secrets, environment files, logs, or private project documents** to the AI provider as prompt context.
+- Provider credentials are user-scoped secrets. They must be encrypted at rest using a managed encryption/key-management mechanism, never stored in plaintext, never returned to clients after initial submission, and never logged.
+- Never embed provider keys in the Android APK, public source code, client-visible configuration, CI logs, or issue/PR comments.
+- Provider configuration and requests must be isolated by authenticated user/account. One user must never be able to read, update, use, or delete another user's provider credentials.
+- Validate provider URLs and enforce outbound-network protections (HTTPS in production, block loopback/private/link-local/metadata destinations, defend against DNS rebinding and redirects) to prevent SSRF.
+- Never attach NYX repository source code, Android/backend source files, build files, secrets, environment files, logs, or private project documents to provider prompts.
+- The provider adapter should receive only the user-approved chat message and the selected provider configuration needed to make that request. No GitHub/repository/file access or conversation-history retrieval is permitted.
+- Users must be warned not to paste source code, passwords, API keys, or confidential content into chat. A heuristic code filter is not a perfect detector.
+- Provider data handling differs by provider. Show the selected provider in the UI and publish a clear provider-specific data-processing notice. Do not promise zero processing or zero retention without evidence.
+- Do not enable persistent chat history or memory in the initial pilot unless separately approved and privacy-reviewed.
 
-- The provider adapter receives only the single chat `message` field from the API request. It does not read GitHub, repository files, local files, Android assets, environment files, or conversation history.
-- No repository/code-search, file-upload, retrieval, or tool-context feature may be added to provider requests without a separate explicit privacy review and owner decision.
-- Obvious pasted code payloads (for example fenced code blocks and common programming-language constructs) are rejected by request validation before any provider call. This heuristic is a safety filter, **not a perfect source-code detector**.
-- Users must be told not to paste source code, passwords, API keys, personal identifiers, or confidential material into NYX chat. Ordinary chat messages are still sent to OpenAI for inference.
-- Do not claim that no user data is processed by the provider. OpenAI states API data is not used to train/improve models by default unless the customer opts in, but abuse-monitoring logs may retain content for up to 30 days by default. This is not zero retention.
-- Do not enable persistent chat history or memory in this pilot.
+## Architecture implications
 
-Reference: [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data).
+- The existing deployment-wide `NYX_AI_BASE_URL`, `NYX_AI_API_KEY`, and `NYX_AI_MODEL` configuration is only a temporary development/test adapter configuration. It is **not** the product provider-selection model and must not be treated as a default provider.
+- Production provider selection must be driven by an authenticated user's saved provider configuration, not a single global environment variable.
+- The chat request must identify the selected provider configuration through a safe, user-scoped identifier or an agreed selection mechanism. The server must resolve ownership and credentials; the client must never send a trusted provider secret.
+- The existing Android/backend chat contract must not be changed unilaterally. Coordinate the provider-selection and account/authentication contract with GHOST before implementation.
+- No provider is selected until the user adds one.
 
-## Pilot configuration
+## Production prerequisites
 
-Use these deployment values only after a dedicated API project/key has been created and spend limits have been configured:
-
-```dotenv
-NYX_AI_BASE_URL=https://api.openai.com/v1
-NYX_AI_MODEL=gpt-5.4-mini-2026-03-17
-NYX_AI_API_KEY=<set-in-secret-manager>
-```
-
-## Conditions before production
-
-1. Create a dedicated API project/key for NYX and configure a low initial spend limit and alerts.
-2. Confirm billing, account eligibility, rate limits, and model availability.
-3. Run a credential-backed smoke test in non-production staging.
-4. Record latency, token usage, error rate, and estimated cost per representative request.
-5. Review provider terms and the NYX privacy notice before sending real user content.
-6. Verify the source-code boundary and request validation with tests.
-7. Keep a documented provider/model rollback procedure.
+1. Agree an authentication and account-identity contract with Android Core.
+2. Design user-scoped provider configuration APIs and persistence.
+3. Select managed encryption/key-management for provider credentials and define rotation/deletion.
+4. Implement provider adapters and model capability validation.
+5. Implement SSRF-safe URL validation and outbound network policy for custom endpoints.
+6. Add per-user rate limits, spend controls, quotas, and abuse protections.
+7. Add tests proving cross-account isolation and that credentials never appear in API responses/logs.
+8. Publish provider-specific privacy and retention disclosures.
+9. Run staging tests with user-supplied credentials only after explicit approval; no production provider key or paid live request is authorized by this decision.
 
 ## Explicit non-decisions
 
-- No live API key has been created or committed.
-- No real provider request has been made.
-- No production endpoint or deployment has been created.
-- No automatic multi-provider failover is enabled.
-- The Android API contract is unchanged.
+- No default provider or model.
+- No automatic provider selection or silent fallback.
+- No provider key has been created, committed, or deployed.
+- No live provider request, billing activation, or production deployment is authorized.
+- No Android API contract change is included in this decision.
