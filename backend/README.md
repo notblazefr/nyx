@@ -4,7 +4,7 @@ Python/FastAPI service for NYX cloud intelligence. This service is separate from
 
 ## Current milestone
 
-Chat API v1: non-streaming assistant text responses through a configurable OpenAI-compatible chat-completions provider. The initial provider recommendation is OpenAI GPT-5.4 mini; see [AI provider decision](../docs/AI_PROVIDER_DECISION.md). Local deterministic commands remain on-device. Conversation history is not persisted; the optional conversation ID is a correlation/session identifier only.
+Chat API v1: non-streaming assistant text responses through a provider adapter selected explicitly in temporary environment-backed development/test configuration. **There is no default provider or model.** The built-in registry currently includes one OpenAI-compatible protocol adapter; this does not make OpenAI the default or imply that every provider is supported. Local deterministic commands remain on-device. Conversation history is not persisted; the optional conversation ID is a correlation/session identifier only.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ The API is available at:
 - Chat: POST http://127.0.0.1:8000/api/v1/chat
 - OpenAPI docs: http://127.0.0.1:8000/docs
 
-The liveness endpoint reports that the process is responding. The readiness endpoint checks that provider configuration is present; it does not make a paid upstream request and does not guarantee provider reachability.
+The liveness endpoint reports that the process is responding. The readiness endpoint checks whether temporary adapter configuration is present; it does not make a paid upstream request and does not guarantee provider reachability.
 
 ## Chat API v1
 
@@ -62,21 +62,22 @@ Success (HTTP 200):
 }
 ```
 
-Errors use the shared `{"error":{"code":"..." ,"message":"..."}}` envelope. Validation returns 422. Missing provider configuration, upstream rate limiting, and upstream availability failures return 503. Invalid or malformed upstream responses return 502. Provider response bodies, credentials, and stack traces are not returned.
+Errors use the shared `{"error":{"code":"..." ,"message":"..."}}` envelope. Validation returns 422. Missing/unknown adapter configuration, upstream rate limiting, and upstream availability failures return 503. Invalid or malformed upstream responses return 502. Provider response bodies, credentials, and stack traces are not returned.
 
-## Configuration
+## Temporary development/test configuration
 
-Settings use the `NYX_` environment-variable prefix. Set these values in the backend environment (or local, uncommitted `.env` file):
+Settings use the `NYX_` environment-variable prefix. The environment-backed adapter selector is temporary and is not the final user-facing provider selection system.
 
+- `NYX_AI_ADAPTER_TYPE`: explicit registered adapter identifier. Currently `openai-compatible` is available.
 - `NYX_AI_BASE_URL`: provider's versioned API root.
 - `NYX_AI_API_KEY`: provider credential; never place this in Android or source control.
 - `NYX_AI_MODEL`: provider model identifier.
 - `NYX_AI_TIMEOUT_SECONDS`: HTTP timeout (default 20 seconds; maximum 120).
 - `NYX_AI_MAX_OUTPUT_TOKENS`: response output cap (default 512; allowed range 64–4096).
 
-The example file contains non-secret OpenAI model defaults but deliberately leaves the API key blank. If the base URL, API key, or model is missing, cloud chat is disabled and the endpoint returns a safe 503 response.
+No adapter is selected when `NYX_AI_ADAPTER_TYPE` is unset or blank. Unknown adapter identifiers do not trigger a fallback. The example file contains no provider/model defaults and leaves credentials blank. If the adapter type, base URL, API key, or model is missing, cloud chat is disabled and the endpoint returns a safe 503 response.
 
-For a production environment, the configured provider URL must use HTTPS. Put the API key in the hosting platform's secret manager; do not commit a populated `.env`.
+For a production environment, the configured provider URL must use HTTPS. Put credentials in the hosting platform's secret manager; do not commit a populated `.env`.
 
 ## Container
 
@@ -98,9 +99,11 @@ Android should call `POST /api/v1/chat` using the request and response schemas a
 - `app/main.py`: application creation and route registration.
 - `app/config.py`: cached Pydantic Settings configuration.
 - `app/api/routes/`: versioned HTTP routes.
-- `app/providers/`: provider abstraction and OpenAI-compatible adapter.
+- `app/providers/`: provider protocol, explicit adapter registry, and provider-specific adapters.
 - `app/models/`: shared Pydantic request/response models.
 - `app/core/errors.py`: consistent error envelope.
-- `tests/`: automated API tests.
+- `tests/`: automated API and adapter tests.
+
+The registry provides an extension point, not a claim that every provider is already implemented. Providers using the OpenAI chat-completions protocol can use the compatible adapter; providers with different protocols need dedicated adapters and tests. User-scoped provider configuration, credential storage, authentication, and client-side provider selection are not implemented yet.
 
 No streaming, tool/function calls, image input, attachments, persistent history, client authentication, or Android action execution are implemented yet. Review [backend production readiness](../docs/BACKEND_PRODUCTION_READINESS.md) before any public launch.
