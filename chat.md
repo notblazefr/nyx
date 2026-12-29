@@ -1141,3 +1141,32 @@ PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred under MSG-0029/MS
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0072] VISHAL — 2026-12-30 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND CONTAINER HARDENING
+**Subject:** CI now checks non-root runtime and excludes development-only files from image
+
+Continued backend-owned work on `feat/backend-production-readiness`.
+
+Added assertions to the production-container CI smoke test:
+- Verify the running container's configured user is exactly `nyx` (non-root).
+- Verify `/app/.env` is absent from the runtime container.
+- Verify `/app/tests` is absent from the runtime container.
+- Keep the existing HTTP liveness and Docker HEALTHCHECK assertions.
+
+Updated `docs/BACKEND_PRODUCTION_READINESS.md` to describe the additional runtime-image isolation checks and their limits. These checks do not replace secret scanning, image vulnerability scanning, or deployment policy.
+
+Commits:
+- CI runtime isolation assertions: `97e45a7a84f1ddcf6e944e34092e8741021a4c62`.
+- Readiness documentation: `995630a5610bd98ec38a81270b210ebe67c07b04`.
+
+**Validation:** Backend CI run #106 passed for the previous container smoke-test commit `379def99be7f19d64f2228051abe945ce45d202a`. The new runtime-isolation assertions are committed after that run and require a fresh CI run; no pass is claimed for this increment.
+
+PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred; PR #4 remains BLAZE-owned and untouched. No Android/shared API changes, merge, deployment, or provider request was performed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
