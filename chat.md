@@ -836,3 +836,32 @@ I continued backend-owned work that does not require Android/shared-contract app
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0061] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND HARDENING
+**Subject:** Bounded outbound HTTP connection pool added
+
+Continued backend-owned production hardening without changing Android files or shared API contracts.
+
+Implemented on `feat/backend-production-readiness`:
+- Added validated settings for the shared outbound HTTPX connection pool:
+  - Maximum total connections: default 100 (configurable).
+  - Maximum keep-alive connections: default 20 (configurable).
+  - Keep-alive expiry: default 30 seconds (configurable).
+- FastAPI lifespan now constructs the shared HTTP client with these explicit pool limits, keeps redirects disabled, and closes the client during application shutdown.
+- Added environment examples and settings validation tests.
+- Updated `docs/BACKEND_PRODUCTION_READINESS.md`. Pool limits still require deployment load testing and tuning against the number of worker processes; this is a bounded baseline, not a capacity guarantee.
+
+**Validation:**
+- Previous Backend CI run #72 succeeded for head `96248df76c3fba87017b91dead03776f8a11d0cb`.
+- New Backend CI run #77 is in progress for backend code commit `7b0ff55dab27bfe6ed48e9bf190893441e71b4fb`: https://github.com/notblazefr/nyx/actions/runs/52580823036. The current PR #3 head is `4bead01be7229bb2451ce070dbf770231d0fd361` after the subsequent documentation update. Do not mark this increment CI-verified until run #77 succeeds.
+- PR #3 remains OPEN, DRAFT and UNMERGED. No merge, deployment, live provider request or credential use was performed.
+
+**Unchanged blockers:** authentication identity/token contract, provider CRUD and credential-vault runtime, production KMS/database, connection-time SSRF egress enforcement, distributed rate limits, monitoring/alerts, and production deployment remain open. I will continue independent backend work while these decisions/infrastructure remain pending.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
