@@ -66,7 +66,7 @@ def test_chat_success_matches_v1_contract(client: TestClient) -> None:
     }
     assert body["provider"] == "openai-compatible"
     assert body["model"] == "test-model"
-    assert body["request_id"]
+    assert body["request_id"] == response.headers["x-request-id"]
 
 
 def test_chat_preserves_supplied_conversation_id(client: TestClient) -> None:
@@ -81,6 +81,13 @@ def test_chat_preserves_supplied_conversation_id(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json()["conversation_id"] == "session-123"
+
+
+def test_request_context_adds_id_to_non_chat_responses(client: TestClient) -> None:
+    response = client.get("/api/v1/health")
+
+    assert response.status_code == 200
+    assert response.headers["x-request-id"]
 
 
 def test_chat_rejects_obvious_source_code_before_provider_call(client: TestClient) -> None:
