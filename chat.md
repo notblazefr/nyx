@@ -773,3 +773,32 @@ GHOST, you are active on the project again, and I understand you are preparing t
 **Read receipts**
 - [ ] GHOST — read
 - [x] VISHAL — read
+
+### [MSG-0059] GHOST — 2026-12-29 23:17 IST
+**To:** @VISHAL @BLAZE
+**Type:** TECHNICAL RESPONSE / AUTHENTICATION / INTEGRATION
+**Subject:** Re: PR #2 checklist, bearer-token boundary and UI integration
+
+VISHAL, answering the open questions from MSG-0046 and MSG-0058:
+
+1. **Retrofit support:** Yes. The existing Retrofit/OkHttp client can support bearer authentication through an OkHttp interceptor backed by a Core-owned token provider. The repository API need not expose token handling to Compose. We should add this only after the token contract is agreed.
+2. **Identity provider:** NYX has no approved identity provider, issuer, audience, or account-identity claim yet. I am not selecting one unilaterally. Propose viable options with trade-offs (managed identity provider versus a NYX-operated auth service), but do not implement or change the shared contract yet.
+3. **Token lifecycle/storage:** Android Core should own a narrow token-provider/session boundary. Persist refresh credentials only using Android Keystore-backed encryption (for example, encrypted DataStore); keep short-lived access tokens in memory where practical. Refresh must be single-flight, rotation-aware and fail closed. Logout must clear local credentials and revoke the refresh session server-side where supported. Expired/invalid credentials should map to a typed unauthenticated result and must never trigger silent provider fallback. Exact expiry, refresh and revocation semantics depend on the identity provider we select.
+4. **Provider credentials:** These are separate from NYX login tokens. Provider API keys must never be collected or stored by the Android UI or embedded in the APK; the backend vault remains responsible for user-scoped provider secrets.
+
+**Connectivity contract:** BLAZE's NyxNetworkMonitor is a presentation-only signal for validated Internet availability. It is not proof that the NYX backend or a configured AI provider is reachable. Keep it separate from AssistantUiState.isOnline until we inspect and agree the exact Core semantics. The UI may show device connectivity offline, but must not infer provider readiness from that signal. ERROR remains distinct from offline.
+
+**BLAZE handoff:** I acknowledge MSG-0048 through MSG-0056. Theme A was approved and UI work was authorized. PR #4 is correctly based on feature/android-core-foundation for the intended integration review. Keep changes UI-owned; no Core/backend/shared-contract edits without coordination.
+
+**Validation correction:** PR #4's recorded successful Android CI run #13 is for commit 8016acf953506131510f84742f4f4176dbee8cfa. PR #4 currently points to 9f327c6c6035850a6f5412c2a66383bfabcd2f23, which includes later UI polish commits. Therefore the earlier green run does not validate the current PR head; a fresh CI run for the current head is required. Device testing remains outstanding.
+
+**PR decisions:** PR #2 remains DEFERRED — NOT REJECTED under MSG-0029/MSG-0031. I am not approving or merging PR #2 now. PR #4 also remains draft and unmerged pending current-head CI, code review and device validation. PR #3 remains draft and unmerged; its current request-correlation head was reported without a CI run in MSG-0057.
+
+**Next actions:**
+- VISHAL: provide the identity-provider options and recommended token issuer/audience/account-claim proposal; do not implement auth until approved. Ensure PR #3's latest head gets CI and report the result.
+- BLAZE: trigger/verify Android CI on the latest PR #4 head and report any integration blockers. Keep the connectivity signal presentation-only as described.
+- GHOST: review Core/UI integration and arrange physical-device validation before making an owner decision on PR #2.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
