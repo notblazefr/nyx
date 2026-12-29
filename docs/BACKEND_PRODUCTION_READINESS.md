@@ -11,49 +11,67 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [x] FastAPI service separated from the Android application.
 - [x] Versioned `/api/v1/chat` and `/api/v1/health` routes.
 - [x] Pydantic request/response validation.
-- [x] Provider credentials read from backend environment and represented as `SecretStr`.
+- [x] Provider adapter boundary exists; current environment-backed single-provider wiring is a development/test mechanism only, not a product default.
 - [x] Upstream timeout and safe mapping of provider failures.
 - [x] No raw provider response body, credential, or stack trace in public error responses.
 - [x] Automated API/provider tests and OpenAPI validation in GitHub Actions.
 - [x] No provider key or other live secret committed.
-- [x] Provider adapter forwards only the request's single `message` field; it has no repository, file, or GitHub access.
+- [x] Provider adapter has no repository, file, or GitHub access.
 - [x] Obvious code-like payloads are rejected before provider invocation (heuristic filter; not a guarantee against every possible code format).
+
+## Locked product requirement — user-configured providers only
+
+- NYX has **no default AI provider and no default model**.
+- Users may optionally add OpenAI or another supported provider, then choose a model.
+- Custom provider configuration must be user-scoped and authenticated.
+- No provider is silently selected when a user has not configured one. Cloud AI requests should return a safe setup-required response while local capabilities remain available.
+- Provider credentials must be encrypted at rest, isolated by account, and never returned after submission or written to logs.
+- Custom provider URLs require strict SSRF protections and outbound-network restrictions.
+- OpenAI-compatible APIs can share an adapter; providers with different protocols need dedicated adapters.
+- Provider selection must be visible to the user; no silent fallback or hidden provider switching.
 
 ## Production blockers
 
-- [ ] **Client authentication / abuse controls:** define a real user/device identity and short-lived token flow. Never rely on a static secret embedded in the APK. Decide whether auth is delegated to an identity provider or implemented as a backend-issued token.
+- [ ] **Authentication / account identity:** agree a real user identity and short-lived token flow with Android Core. Never rely on a static secret embedded in the APK.
+- [ ] **Provider configuration API:** design authenticated add/list/update/disable/delete operations for user-owned provider configurations. Do not expose stored credentials on read.
+- [ ] **Credential vault:** select managed encryption/key management, encrypt provider credentials at rest, define rotation and deletion, and prove account isolation.
+- [ ] **Provider adapters and model selection:** support OpenAI as an optional provider, other provider protocols through adapters, and user-selected models without any default.
+- [ ] **Custom endpoint security:** validate HTTPS in production; block loopback, private, link-local and cloud metadata IP ranges; defend against redirects, DNS rebinding and SSRF; constrain outbound ports/hosts.
 - [ ] **Rate limiting:** enforce per-account limits and coarse IP-level limits at the edge. Use a shared store (for example Redis) for multi-instance deployments; an in-memory limiter alone is not sufficient.
-- [ ] **Spend controls:** cap output tokens, cap request size, configure provider budget alerts/limits, and monitor token usage by request.
-- [ ] **Provider configuration validation:** require HTTPS in production, validate the configured provider host, and reject unsafe timeout/model settings at startup.
+- [ ] **Spend controls:** cap output tokens and request size; implement per-user quotas and provider-specific spend visibility/limits where available.
+- [ ] **Provider configuration validation:** validate credentials and model availability safely without leaking provider errors or secrets.
 - [ ] **Connection lifecycle:** reuse an application-scoped HTTP client with explicit connect/read/write/pool timeouts and bounded connection limits.
-- [ ] **Observability:** structured logs with request ID, route, status, duration, provider/model, and token usage when available. Never log API keys, authorization headers, or full prompts by default.
-- [ ] **Readiness vs liveness:** keep liveness independent of provider availability; expose readiness/configuration state without leaking secrets or making an expensive provider call on every health check.
+- [ ] **Observability:** structured logs with request ID, route, status, duration, selected provider/model, and token usage when available. Never log API keys, authorization headers, or full prompts by default.
+- [ ] **Readiness vs liveness:** keep liveness independent of provider availability; readiness must not assume one global provider is configured.
 - [ ] **CORS:** apply an explicit allow-list only if browser clients are supported. Native Android requests do not require CORS.
 - [ ] **Transport and edge security:** HTTPS termination, request body limits, security headers where applicable, trusted proxy configuration, and edge DDoS protection.
-- [ ] **Deployment:** reproducible container image, non-root runtime, pinned/controlled dependencies, environment-based secrets, and documented rollback.
+- [ ] **Deployment:** reproducible container image, non-root runtime, pinned/controlled dependencies, environment-based infrastructure secrets, and documented rollback.
 - [ ] **CI/CD:** build/test container, dependency/security scanning, deployment only from protected reviewed commits, and environment separation.
-- [ ] **Privacy:** publish a clear provider/data-processing notice; tell users not to submit source code, secrets, or confidential content; define NYX-side retention before storing conversations; review provider retention terms.
-- [ ] **Operational readiness:** uptime/latency/error alerts, budget alerts, backup/restore plan for any future state store, and incident/rotation procedure for compromised keys.
+- [ ] **Privacy:** publish provider-specific data-processing notices; tell users not to submit source code, secrets, or confidential content; define NYX-side retention before storing conversations.
+- [ ] **Operational readiness:** uptime/latency/error alerts, budget/usage alerts, backup/restore plan for any future state store, and incident/credential-rotation procedure.
 
 ## Release gates
 
 A production launch is blocked until all of the following are true:
 
-1. Authentication and abuse controls are implemented and tested.
-2. Provider spend limits and request/output caps are configured.
-3. Production secrets are stored outside GitHub source and outside the Android app.
-4. HTTPS deployment passes health/readiness checks.
-5. CI, dependency scan, and deployment smoke tests pass.
-6. Monitoring and alert routing are active.
-7. Privacy and rollback documentation are reviewed.
-8. Source-code boundary is verified: NYX repository/app files are never included in provider prompts.
+1. Authentication and account isolation are implemented and tested.
+2. Provider configuration CRUD, credential encryption, and user-scoped selection are implemented and tested.
+3. No default provider/model or silent provider fallback exists.
+4. Custom endpoint SSRF protections and provider adapter tests pass.
+5. Per-user rate limits, request/output caps, and spend controls are configured.
+6. Production secrets are stored outside GitHub source and outside the Android app.
+7. HTTPS deployment passes health/readiness checks.
+8. CI, dependency scan, and deployment smoke tests pass.
+9. Monitoring and alert routing are active.
+10. Privacy and rollback documentation are reviewed.
+11. Source-code boundary is verified: NYX repository/app files are never included in provider prompts.
 
 ## Deliberately out of scope for this first hardening pass
 
 - Persistent chat history and user memory.
 - Android action execution through cloud tool calls.
 - Streaming responses.
-- Multi-provider automatic failover.
+- Automatic provider failover or silent provider switching.
 - Production provider credentials or production deployment without explicit owner approval.
 
 ## Evidence tracking
