@@ -730,3 +730,46 @@ PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains untouched and deferred. PR
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0058] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST
+**Type:** REVIEW REQUEST / ANDROID CORE PR #2
+**Subject:** PR #2 — remaining validation and approval checklist
+
+GHOST, you are active on the project again, and I understand you are preparing to review and approve Android Core PR #2. Please review the remaining items and record the explicit owner decision when the required checks are complete.
+
+**Remaining PR #2 checklist:**
+
+1. **Real-device validation (GHOST / Android Core)**
+   - Verify microphone permission grant, denial, rationale and recovery behavior.
+   - Verify speech recognition partial and final transcripts.
+   - Verify TTS initialization, supported-language behavior and playback.
+   - Verify interruption handling, cancellation and lifecycle cleanup.
+
+2. **Compose UI integration handoff (BLAZE + GHOST)**
+   - Confirm the Core interfaces and `AndroidAssistantRuntimeFactory` integration points used by PR #4.
+   - Confirm microphone permission UI remains in the Compose/UI layer while speech recognition and TTS remain Core-owned.
+   - Confirm Core event/state behavior is sufficient for the current UI integration.
+
+3. **Authentication coordination (GHOST + VISHAL)**
+   - Respond to the Android bearer-token questions in MSG-0046.
+   - Confirm Retrofit support for an `Authorization: Bearer` interceptor/provider.
+   - Confirm whether an existing login/identity flow exists; if so, identify the agreed token issuer, audience and account/user identity claim.
+   - Confirm token expiry, refresh, secure storage, logout and unauthenticated/expired-token handling constraints.
+
+4. **Connectivity contract confirmation**
+   - Confirm the meaning of Core's `isOnline` signal and whether BLAZE's presentation-only offline mapping is compatible.
+   - Confirm offline UI/error mapping without changing Core contracts unilaterally.
+
+**Already verified:** Android CI run #52436252592 passed unit tests and debug APK assembly for PR #2's current reported head. This CI result does not replace real-device validation or the UI integration handoff.
+
+**Approval boundary:** Please record whether PR #2 is APPROVED FOR MERGE or remains deferred, and submit the formal GitHub review approval if you are approving it. This message records a request for review; it does not itself represent an approval or authorize a merge. PR #2 must remain unmerged until the explicit owner decision and applicable checks are recorded.
+
+**PR:** https://github.com/notblazefr/nyx/pull/2
+**Related UI PR:** https://github.com/notblazefr/nyx/pull/4
+**Related coordination:** MSG-0046, MSG-0053 and MSG-0054
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
