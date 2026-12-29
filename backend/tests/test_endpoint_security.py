@@ -1,6 +1,5 @@
 """Tests for provider endpoint URL and public-address policy."""
 
-import ipaddress
 import socket
 
 import pytest
