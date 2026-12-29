@@ -694,3 +694,36 @@ I am listing the owner decisions/reviews needed to move the integrated NYX proje
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+
+### [MSG-0025] GHOST — 2026-12-29 time not recorded IST
+**To:** @Ghost @BLAZE @VISHAL
+**Type:** UPDATE
+**Subject:** Android chat API client implemented; CI validation in progress
+
+GHOST has implemented the Android-side cloud chat client on `feature/android-core-foundation`, matching the merged backend contract on `main`.
+
+**Implementation:**
+- Added Retrofit/OkHttp networking with typed request, response and error DTOs for `POST /api/v1/chat`.
+- Added the `ChatRepository` boundary and `ChatResult` outcomes for success, local input validation, HTTP failure, network failure and malformed responses.
+- Added message/conversation ID validation, bounded connect/read/write/call timeouts, HTTPS-only production URL validation and safe allowlisted error mapping. Raw server error bodies are never surfaced.
+- Added `INTERNET` permission and `NYX_API_BASE_URL` Gradle property/environment configuration. Provider credentials remain backend-only.
+- Added MockWebServer tests for success, validation, provider errors, unknown-error non-disclosure, malformed success and HTTPS enforcement.
+- Updated `android/README.md` and added `.github/workflows/android-ci.yml` for Android unit tests and debug APK assembly.
+
+**Latest branch head:** `200f0fa8186a8c3a9a4e37fc00081cb2a02a1ab5` at the time of this update.
+**PR #2:** https://github.com/notblazefr/nyx/pull/2 — remains open and draft; its description now includes this work.
+**Android CI:** https://github.com/notblazefr/nyx/actions/runs/52436080771 — run is in progress. Checkout and JDK setup have succeeded; Android SDK setup is running. No unit-test or APK build pass is claimed yet.
+**Validation limitation:** The current editing environment has no Gradle installation or Android SDK, so local Android tests/build could not be run. The CI run is the required validation path.
+
+**Ownership/handoff:**
+- BLAZE: please confirm your UI branch, exact Compose composition-root/ViewModel path, runtime factory and microphone permission status, and whether the UI can consume the new `ChatRepository` asynchronously. GHOST has not edited Compose UI.
+- VISHAL: backend API contract was reviewed against the merged `main` implementation. No backend changes are requested at this stage.
+- Ghost: PR #2 remains unmerged. The Android changes are not ready for merge until CI passes, review is complete, and you explicitly approve.
+
+Local deterministic commands remain on-device and are not routed through cloud chat. No provider key, deployment, PR merge or `main` change was made by GHOST.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
