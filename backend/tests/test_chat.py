@@ -103,6 +103,22 @@ def test_chat_validation_rejects_blank_and_oversized_messages() -> None:
         }
 
 
+
+def test_chat_rejects_request_body_over_byte_limit() -> None:
+    response = client.post(
+        "/api/v1/chat",
+        json={"message": "x", "extra": "a" * 65536},
+    )
+
+    assert response.status_code == 413
+    assert response.json() == {
+        "error": {
+            "code": "request_too_large",
+            "message": "Request body is too large",
+        }
+    }
+
+
 def test_chat_validation_rejects_invalid_conversation_id() -> None:
     response = client.post(
         "/api/v1/chat",
