@@ -81,7 +81,22 @@ jobs:
             sleep 1
           done
 
-          python -c "import urllib.request; response=urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3); assert response.status == 200"
+          python - <<'PY'
+          import json
+          from urllib.request import urlopen
+
+          with urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3) as response:
+              assert response.status == 200
+          with urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=3) as response:
+              assert response.status == 200
+              payload = json.load(response)
+              assert payload == {
+                  "status": "ready",
+                  "service": "nyx-backend",
+                  "version": "1",
+              }
+          print("Liveness and provider-independent readiness endpoints: OK")
+          PY
 
           runtime_user="$(docker inspect --format='{{.Config.User}}' "$container_id")"
           test "$runtime_user" = "nyx"
