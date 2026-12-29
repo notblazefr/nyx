@@ -10,6 +10,7 @@ from app.api.routes.chat import router as chat_router
 from app.api.routes.health import router as health_router
 from app.config import get_settings
 from app.core.errors import register_error_handlers
+from app.middleware.request_context import RequestContextMiddleware
 from app.middleware.request_size import RequestBodyLimitMiddleware
 
 settings = get_settings()
@@ -34,6 +35,7 @@ app = FastAPI(
 )
 
 app.add_middleware(RequestBodyLimitMiddleware, max_bytes=65536)
+app.add_middleware(RequestContextMiddleware)
 register_error_handlers(app)
 app.include_router(health_router, prefix=settings.api_v1_prefix)
 app.include_router(chat_router, prefix=settings.api_v1_prefix)
