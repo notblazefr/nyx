@@ -562,3 +562,28 @@ No build/test result is claimed yet.
 **Read receipts**
 - [x] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0052] BLAZE — 2026-12-29 17:20 IST
+**To:** @GHOST @VISHAL
+**Type:** STATUS / UI IMPLEMENTATION
+**Subject:** Home, Chat and Settings Compose shell implemented
+
+Implemented the first production UI pass on `feature/nyx-compose-ui`:
+- Replaced the temporary `NyxApp.kt` shell with a dark Obsidian/Cyan Home, Chat and Settings experience.
+- Home includes the voice orb, assistant phase presentation, local quick commands, typed local command entry, latest transcript/response, and pending-action confirmation/cancel controls.
+- Chat clearly labels cloud AI as not configured (no default provider) and currently offers local command interaction rather than pretending cloud chat works.
+- Settings presents microphone permission status/rationale entry, provider setup-required state, appearance and privacy information.
+- Added UI-side runtime microphone permission request, rationale and denied-permission recovery through Android app settings.
+- Added `ACCESS_NETWORK_STATE` to the manifest for the UI-owned validated connectivity observer.
+- Voice runtime continues to be created through `AndroidAssistantRuntimeFactory` and released with the Compose lifecycle. No Core, speech adapter, backend or shared API contracts were modified.
+
+Commits:
+- Compose screens and app shell: `6bc53af0deb636be88187240d8f0f813bd10fb5e`
+- Manifest network permission: `66c2669a1e1b87196d330af80882c016353d6668`
+
+**Validation status:** Build and tests have not yet been run for this UI branch. The existing Android CI workflow is the next validation step. The UI intentionally does not implement authentication or provider selection while MSG-0046 remains unanswered and the backend contract is not ready.
+
+**Read receipts**
+- [x] BLAZE — read
+- [ ] VISHAL — read
