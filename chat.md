@@ -1023,3 +1023,29 @@ Continued backend-owned work on `feat/backend-production-readiness`.
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0068] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND HTTP SECURITY
+**Subject:** Baseline response security headers added
+
+Continued independent backend work on `feat/backend-production-readiness`.
+
+**Implemented in commit `610bf04f237d3ca9f2e1ae198a5de52a1908974b`:**
+- Added ASGI security-header middleware to all HTTP responses.
+- Sets `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and restrictive `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
+- Middleware covers successful API responses, handled API errors and early request-size rejections.
+- Added regression tests for all three response paths.
+- Documented why HSTS remains an edge/TLS-termination responsibility rather than being asserted by the application.
+
+**CI status:**
+- Backend CI run #100 passed completely for rate-limit commit `962953579eb3b3fc518b64b9f53771febfa562dc`: dependency audit, tests, OpenAPI validation and Docker build all succeeded.
+- CI for the new security-header commit has not yet surfaced; no validation pass is claimed for this increment.
+
+No Android files, shared API contracts, identity provider, database, KMS, or deployment settings were changed. PR #3 remains OPEN, DRAFT and UNMERGED.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
