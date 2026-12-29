@@ -41,11 +41,13 @@ class OpenAICompatibleChatProvider:
         api_key: str,
         model: str,
         timeout_seconds: float = 20.0,
+        max_output_tokens: int = 512,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
         self.model = model
         self._timeout_seconds = timeout_seconds
+        self._max_output_tokens = max_output_tokens
 
     async def complete(self, message: str) -> ChatCompletion:
         url = f"{self._base_url}/chat/completions"
@@ -57,6 +59,8 @@ class OpenAICompatibleChatProvider:
             "model": self.model,
             "messages": [{"role": "user", "content": message}],
             "stream": False,
+            "max_completion_tokens": self._max_output_tokens,
+            "store": False,
         }
 
         try:
@@ -87,6 +91,9 @@ def build_chat_provider(settings: Settings) -> ChatProvider | None:
     if not settings.ai_base_url or not settings.ai_model or not settings.ai_api_key:
         return None
 
+    if settings.environment.lower() == "production" and not settings.ai_base_url.startswith("https://"):
+        return None
+
     api_key = settings.ai_api_key.get_secret_value()
     if not api_key.strip():
         return None
@@ -96,4 +103,5 @@ def build_chat_provider(settings: Settings) -> ChatProvider | None:
         api_key=api_key,
         model=settings.ai_model,
         timeout_seconds=settings.ai_timeout_seconds,
+        max_output_tokens=settings.ai_max_output_tokens,
     )
