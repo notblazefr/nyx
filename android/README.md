@@ -16,6 +16,7 @@ After a wrapper is generated, build with:
 
 ```bash
 ./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
 ```
 
 The debug APK is generated at:
@@ -28,15 +29,29 @@ The debug APK is generated at:
 - Minimum Android version: API 26 (Android 8.0)
 - Compile/target SDK: API 35
 
-## Current scope
+## Backend chat client
 
-The Android foundation, manual speech-recognition adapter and text-to-speech adapter are in place. The current Compose screen is a temporary integration shell owned for replacement by Developer 1.
+The Android Core contains a Retrofit/OkHttp client for the backend's non-streaming `POST /api/v1/chat` endpoint.
 
-Developer 3 owns the core models and voice contracts/implementations under:
+Configure the backend origin as a Gradle project property or environment variable named `NYX_API_BASE_URL`. It must be an HTTPS origin/base path ending in `/`, for example `https://api.example.com/`. Do not put provider API keys or other backend secrets in this value, the Android project, or the APK.
 
-- `core/model/`
-- `voice/recognition/`
-- `voice/speech/`
+Example local Gradle invocation:
+
+```bash
+./gradlew -PNYX_API_BASE_URL=https://api.example.com/ :app:assembleDebug
+```
+
+The configured value is exposed through `BuildConfig.NYX_API_BASE_URL`; call `NyxChatClient.createConfigured()` from the app's composition layer and inject the resulting `ChatRepository` into the UI/ViewModel. The UI should depend on the repository boundary and must not call Retrofit directly.
+
+`ChatRepository.sendMessage(message, conversationId)` returns a `ChatResult`:
+- `Success` contains assistant text and response metadata.
+- `HttpFailure` contains a status, safe error code and user-safe message.
+- `NetworkFailure` represents connectivity/timeouts.
+- `InvalidResponse` represents malformed or incomplete server responses.
+
+The client trims and validates message input, enforces the backend's 8,000-character message and 128-character conversation ID limits, validates required success fields, uses bounded connect/read/write/call timeouts, and does not expose raw server error bodies. Production URLs must use HTTPS. Cleartext HTTP is accepted only by the internal loopback test factory for MockWebServer tests.
+
+Cloud chat is a separate capability from the local command engine. Deterministic commands such as time and battery must continue to execute on-device without network access. The current client is not yet connected to a production UI/ViewModel; that handoff should be coordinated with the Compose owner.
 
 ## Manual speech input
 
@@ -55,7 +70,7 @@ Developer 3 owns the core models and voice contracts/implementations under:
 
 ## Build validation
 
-The repository editing environment does not currently provide a verified Android SDK/Gradle build. Open the project in Android Studio with JDK 17 and SDK Platform 35, sync Gradle, then run `./gradlew :app:assembleDebug` and the unit tests before merging. Real-device testing is required for speech engine initialization, language availability, interruption and lifecycle behavior.
+The repository editing environment does not currently provide a verified Android SDK/Gradle build. Open the project in Android Studio with JDK 17 and SDK Platform 35, sync Gradle, then run `./gradlew :app:assembleDebug` and `./gradlew :app:testDebugUnitTest` before merging. Real-device testing is required for speech engine initialization, language availability, interruption and lifecycle behavior.
 
 ## Command engine
 
