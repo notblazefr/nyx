@@ -65,3 +65,8 @@ Backend CI now also starts the built production image, verifies an HTTP 200 resp
 ## Container runtime isolation checks
 
 The backend CI container smoke test additionally asserts that the running image declares the non-root `nyx` user and that development-only `/app/.env` and `/app/tests` paths are absent from the runtime filesystem. These checks validate two image properties at build/test time; they do not replace secret scanning, image vulnerability scanning, or deployment-level policy. The checks are considered verified only when the corresponding Backend CI run succeeds.
+
+
+## Readiness endpoint container smoke test
+
+The production-container CI smoke test checks both `/api/v1/health` and `/api/v1/ready`. The readiness response must be HTTP 200 and match the expected provider-independent service status payload. This confirms that a backend instance can accept requests without requiring a global/default AI provider; it does not validate authentication, a user's provider configuration, or external infrastructure dependencies.
