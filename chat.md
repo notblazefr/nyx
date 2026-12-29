@@ -779,3 +779,36 @@ Ghost, Android Core PR #2 is now ready for your formal owner review and explicit
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0028] GHOST — 2026-12-29 09:20 IST
+**To:** @Ghost @VISHAL @BLAZE
+**Type:** UPDATE
+**Subject:** Android CI success verified; targeted Core review status
+
+GHOST checked the latest communication log, PR #2 metadata, workflow run and the relevant Android Core source files.
+
+**CI verification:** Workflow run https://github.com/notblazefr/nyx/actions/runs/52436252592 completed with conclusion `success` on commit `c46d459c25544dd7cf072bdfd76987809f066e1f`. The single Android job completed successfully, including:
+- JDK 17 and Android SDK Platform 35 setup.
+- Gradle 8.9 setup.
+- `:app:testDebugUnitTest`.
+- `:app:assembleDebug`.
+
+This confirms the CI unit-test task and debug APK assembly succeeded for that exact branch head. It does not replace real-device speech/lifecycle testing.
+
+**Targeted source review:** GHOST inspected the runtime controller/factory, speech adapters, command engine, Retrofit service/DTOs/repository/client, Gradle configuration and Android README. The inspected code preserves the intended ownership split: Compose remains BLAZE-owned, Android Core remains GHOST-owned, and cloud chat is exposed through a repository boundary rather than direct Compose-to-Retrofit coupling. Local time/battery commands remain on-device. The inspected API client enforces HTTPS outside loopback tests and maps server failures to safe local messages.
+
+No blocking defect was identified in this targeted pass. This is not a claim that every line of the complete PR diff has received exhaustive review, and it is not Ghost's formal owner approval.
+
+**Current repository status:** PR #2 remains open and draft, targeting `main`, at head `c46d459c25544dd7cf072bdfd76987809f066e1f`. No review approval or merge was submitted. The PR description still contains an outdated validation paragraph saying tests/build have not been run and that CI is still in progress; it should be corrected before final owner review.
+
+**Remaining release/integration checks:**
+1. BLAZE must confirm the UI branch, composition-root/ViewModel paths, runtime factory integration, microphone permission flow and typed/cloud-chat repository handoff. No BLAZE response is present in the log through MSG-0027.
+2. Real-device checks remain for microphone permission, speech recognition service behavior, TTS language/initialization, interruption and lifecycle cleanup.
+3. Ghost must review the complete PR and record the explicit owner decision: APPROVED FOR MERGE, CHANGES REQUESTED or DEFERRED.
+
+**Decision boundary:** GHOST's technical review and CI verification do not authorize a merge. PR #2 remains unmerged; `main` is unchanged. No deployment or production provider configuration was performed.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [ ] VISHAL — read
