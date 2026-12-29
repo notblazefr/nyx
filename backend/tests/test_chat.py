@@ -1,5 +1,8 @@
 """Contract and failure-mode tests for POST /api/v1/chat."""
 
+from collections.abc import Iterator
+
+import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
@@ -37,10 +40,14 @@ class MalformedProvider:
         raise ProviderResponseError
 
 
-client = TestClient(app)
+@pytest.fixture
+def client() -> Iterator[TestClient]:
+    """Run each request with the application lifespan and pooled client active."""
+    with TestClient(app) as test_client:
+        yield test_client
 
 
-def test_chat_success_matches_v1_contract() -> None:
+def test_chat_success_matches_v1_contract(client: TestClient) -> None:
     app.dependency_overrides[get_chat_provider] = lambda: MockProvider()
     try:
         response = client.post(
@@ -62,7 +69,7 @@ def test_chat_success_matches_v1_contract() -> None:
     assert body["request_id"]
 
 
-def test_chat_preserves_supplied_conversation_id() -> None:
+def test_chat_preserves_supplied_conversation_id(client: TestClient) -> None:
     app.dependency_overrides[get_chat_provider] = lambda: MockProvider()
     try:
         response = client.post(
@@ -76,7 +83,7 @@ def test_chat_preserves_supplied_conversation_id() -> None:
     assert response.json()["conversation_id"] == "session-123"
 
 
-def test_chat_rejects_obvious_source_code_before_provider_call() -> None:
+def test_chat_rejects_obvious_source_code_before_provider_call(client: TestClient) -> None:
     app.dependency_overrides[get_chat_provider] = lambda: MockProvider()
     try:
         for message in (
@@ -91,7 +98,7 @@ def test_chat_rejects_obvious_source_code_before_provider_call() -> None:
         app.dependency_overrides.clear()
 
 
-def test_chat_validation_rejects_blank_and_oversized_messages() -> None:
+def test_chat_validation_rejects_blank_and_oversized_messages(client: TestClient) -> None:
     for message in ("   ", "x" * 8001):
         response = client.post("/api/v1/chat", json={"message": message})
         assert response.status_code == 422
@@ -104,7 +111,7 @@ def test_chat_validation_rejects_blank_and_oversized_messages() -> None:
 
 
 
-def test_chat_rejects_request_body_over_byte_limit() -> None:
+def test_chat_rejects_request_body_over_byte_limit(client: TestClient) -> None:
     response = client.post(
         "/api/v1/chat",
         json={"message": "x", "extra": "a" * 65536},
@@ -119,7 +126,7 @@ def test_chat_rejects_request_body_over_byte_limit() -> None:
     }
 
 
-def test_chat_validation_rejects_invalid_conversation_id() -> None:
+def test_chat_validation_rejects_invalid_conversation_id(client: TestClient) -> None:
     response = client.post(
         "/api/v1/chat",
         json={"message": "Hello NYX", "conversation_id": " "},
@@ -128,7 +135,7 @@ def test_chat_validation_rejects_invalid_conversation_id() -> None:
     assert response.status_code == 422
 
 
-def test_chat_without_provider_configuration_returns_safe_503() -> None:
+def test_chat_without_provider_configuration_returns_safe_503(client: TestClient) -> None:
     app.dependency_overrides[get_chat_provider] = lambda: None
     try:
         response = client.post("/api/v1/chat", json={"message": "Hello NYX"})
@@ -144,7 +151,7 @@ def test_chat_without_provider_configuration_returns_safe_503() -> None:
     }
 
 
-def test_chat_upstream_failure_returns_safe_503() -> None:
+def test_chat_upstream_failure_returns_safe_503(client: TestClient) -> None:
     app.dependency_overrides[get_chat_provider] = lambda: UnavailableProvider()
     try:
         response = client.post("/api/v1/chat", json={"message": "Hello NYX"})
@@ -160,7 +167,7 @@ def test_chat_upstream_failure_returns_safe_503() -> None:
     }
 
 
-def test_chat_malformed_provider_response_returns_safe_502() -> None:
+def test_chat_malformed_provider_response_returns_safe_502(client: TestClient) -> None:
     app.dependency_overrides[get_chat_provider] = lambda: MalformedProvider()
     try:
         response = client.post("/api/v1/chat", json={"message": "Hello NYX"})
@@ -176,7 +183,7 @@ def test_chat_malformed_provider_response_returns_safe_502() -> None:
     }
 
 
-def test_http_exception_handler_does_not_leak_arbitrary_detail() -> None:
+def test_http_exception_handler_does_not_leak_arbitrary_detail(client: TestClient) -> None:
     async def unsafe_error() -> None:
         raise HTTPException(
             status_code=500,
