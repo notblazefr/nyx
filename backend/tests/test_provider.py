@@ -28,7 +28,12 @@ async def test_provider_parses_chat_completion(monkeypatch) -> None:
             json={
                 "choices": [
                     {"message": {"role": "assistant", "content": "  Hi there  "}}
-                ]
+                ],
+                "usage": {
+                    "prompt_tokens": 11,
+                    "completion_tokens": 7,
+                    "total_tokens": 18,
+                },
             },
         )
 
@@ -42,6 +47,9 @@ async def test_provider_parses_chat_completion(monkeypatch) -> None:
     result = await provider.complete("Hello")
 
     assert result.content == "Hi there"
+    assert result.prompt_tokens == 11
+    assert result.completion_tokens == 7
+    assert result.total_tokens == 18
 
 
 
@@ -176,3 +184,34 @@ def test_build_chat_provider_builds_explicit_compatible_adapter(monkeypatch) -> 
     assert isinstance(provider, OpenAICompatibleChatProvider)
     assert provider.provider_name == "openai-compatible"
     assert provider.model == "test-model"
+
+
+
+@pytest.mark.asyncio
+async def test_provider_ignores_invalid_usage_metadata(monkeypatch) -> None:
+    async def fake_post(self, url, headers=None, json=None, timeout=None):
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "Usage unknown"}}],
+                "usage": {
+                    "prompt_tokens": -1,
+                    "completion_tokens": "7",
+                    "total_tokens": True,
+                },
+            },
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+    provider = OpenAICompatibleChatProvider(
+        base_url="https://example.test/v1",
+        api_key="test-secret",
+        model="test-model",
+    )
+
+    result = await provider.complete("Hello")
+
+    assert result.content == "Usage unknown"
+    assert result.prompt_tokens is None
+    assert result.completion_tokens is None
+    assert result.total_tokens is None
