@@ -33,6 +33,7 @@ def get_chat_provider(request: Request) -> ChatProvider | None:
 )
 async def create_chat_completion(
     payload: ChatRequest,
+    request: Request,
     provider: ChatProvider | None = Depends(get_chat_provider),
 ) -> ChatResponse:
     """Return one assistant text response; conversation history is not stored."""
@@ -78,5 +79,5 @@ async def create_chat_completion(
         message=AssistantMessage(content=completion.content.strip()),
         provider=provider.provider_name,
         model=provider.model,
-        request_id=str(uuid4()),
+        request_id=request.state.request_id,
     )
