@@ -1,7 +1,7 @@
-"""Provider abstraction and OpenAI-compatible chat-completions adapter."""
+"""Provider abstractions, adapter registry, and OpenAI-compatible adapter."""
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Callable, Protocol
 
 import httpx
 
@@ -16,6 +16,10 @@ class ProviderResponseError(Exception):
     """The upstream provider returned an invalid or unusable response."""
 
 
+class ProviderAdapterNotRegisteredError(Exception):
+    """No adapter has been registered for the explicitly requested type."""
+
+
 @dataclass(frozen=True)
 class ChatCompletion:
     content: str
@@ -27,6 +31,40 @@ class ChatProvider(Protocol):
 
     async def complete(self, message: str) -> ChatCompletion:
         """Return one assistant text completion."""
+
+
+ProviderFactory = Callable[[Settings], ChatProvider | None]
+
+
+class ProviderAdapterRegistry:
+    """Explicit registry of provider adapter factories; it never chooses a default."""
+
+    def __init__(self) -> None:
+        self._factories: dict[str, ProviderFactory] = {}
+
+    def register(self, adapter_type: str, factory: ProviderFactory) -> None:
+        """Register one adapter type, rejecting empty names and duplicates."""
+        key = adapter_type.strip()
+        if not key:
+            raise ValueError("adapter_type must not be empty")
+        if key in self._factories:
+            raise ValueError(f"adapter type already registered: {key}")
+        self._factories[key] = factory
+
+    @property
+    def registered_types(self) -> tuple[str, ...]:
+        """Return registered adapter identifiers in registration order."""
+        return tuple(self._factories)
+
+    def create(self, adapter_type: str, settings: Settings) -> ChatProvider | None:
+        """Create only the explicitly requested adapter; never fall back."""
+        key = adapter_type.strip()
+        if not key:
+            raise ProviderAdapterNotRegisteredError
+        factory = self._factories.get(key)
+        if factory is None:
+            raise ProviderAdapterNotRegisteredError
+        return factory(settings)
 
 
 class OpenAICompatibleChatProvider:
@@ -86,8 +124,8 @@ class OpenAICompatibleChatProvider:
         return ChatCompletion(content=content.strip())
 
 
-def build_chat_provider(settings: Settings) -> ChatProvider | None:
-    """Build a provider only when all required credentials/config are present."""
+def _build_openai_compatible_provider(settings: Settings) -> ChatProvider | None:
+    """Build the explicitly configured OpenAI-compatible adapter."""
     if not settings.ai_base_url or not settings.ai_model or not settings.ai_api_key:
         return None
 
@@ -105,3 +143,31 @@ def build_chat_provider(settings: Settings) -> ChatProvider | None:
         timeout_seconds=settings.ai_timeout_seconds,
         max_output_tokens=settings.ai_max_output_tokens,
     )
+
+
+def build_provider_registry() -> ProviderAdapterRegistry:
+    """Return the built-in adapter registry without selecting an adapter."""
+    registry = ProviderAdapterRegistry()
+    registry.register("openai-compatible", _build_openai_compatible_provider)
+    return registry
+
+
+def build_chat_provider(
+    settings: Settings,
+    registry: ProviderAdapterRegistry | None = None,
+) -> ChatProvider | None:
+    """Build only the adapter type explicitly named in settings.
+
+    This environment-backed selector is temporary development/test wiring.
+    User-scoped provider selection will be introduced with the authenticated
+    provider-configuration contract; no product-wide default is provided here.
+    """
+    adapter_type = settings.ai_adapter_type
+    if not adapter_type:
+        return None
+
+    selected_registry = registry or build_provider_registry()
+    try:
+        return selected_registry.create(adapter_type, settings)
+    except ProviderAdapterNotRegisteredError:
+        return None
