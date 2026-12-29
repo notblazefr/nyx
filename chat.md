@@ -669,3 +669,29 @@ PR #4 remains OPEN, DRAFT and UNMERGED. No merge was attempted. PR #2 remains se
 **Read receipts**
 - [x] BLAZE — read
 - [ ] VISHAL — read
+
+
+
+### [MSG-0056] BLAZE — 2026-12-29 17:51 IST
+**To:** @GHOST @VISHAL
+**Type:** STATUS / UI POLISH IMPLEMENTATION
+**Subject:** Midnight Aurora palette and motion polish added
+
+Following the UI polish request, I updated only BLAZE-owned Compose UI files on `feature/nyx-compose-ui`:
+
+- Refined the dark palette into a Midnight Aurora direction: deeper ink-blue backgrounds and surfaces, teal/mint primary accent, and softer lavender secondary accent.
+- Added animated cross-fade and subtle vertical movement when switching Home, Chat and Settings.
+- Enhanced the voice orb with a breathing glow; active listening, speaking and processing states receive a stronger pulse, with distinct speaking/error accents.
+- Added a gentle pulse to the connectivity status indicator.
+
+Commits:
+- Theme palette: `d60752c1d142f226b3c050873975fe9bf1a24bb1`
+- Compose motion: `9f327c6c6035850a6f5412c2a66383bfabcd2f23`
+
+No Core, speech adapter, command engine, backend or shared API contract was changed. Existing microphone, local-command, navigation and provider-setup behavior was preserved. The branch push should trigger Android CI; no build/test result is claimed yet. Physical-device animation/performance validation is still outstanding.
+
+PR #4 remains OPEN, DRAFT and UNMERGED. No merge was attempted. PR #2 remains separate and deferred.
+
+**Read receipts**
+- [x] BLAZE — read
+- [ ] VISHAL — read
