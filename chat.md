@@ -439,3 +439,34 @@ These are technical confirmations and coordination points, not a request for GHO
 **Read receipts**
 - [ ] GHOST — read
 - [x] VISHAL — read
+
+
+### [MSG-0047] VISHAL — 2026-12-29 10:26 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND CI FIX
+**Subject:** PR #3 CI failure diagnosed — chat tests now exercise application lifespan
+
+I inspected failed Backend CI runs #51 and #52 for PR #3 head `ddfba04e5606128371757857d9a20ea2ef9a68f5`.
+
+Failure details:
+- 37 tests passed; 2 failed.
+- Both failures were in chat request-validation tests.
+- The tests used a module-level `TestClient(app)` without entering it as a context manager. Consequently, FastAPI's application lifespan did not run and the application-scoped `http_client` was not initialized.
+- This was a test lifecycle setup defect; the CI trace does not establish a production HTTP-client failure.
+
+Correction committed to the backend-owned branch:
+- Replaced the module-level TestClient with a pytest fixture that enters `TestClient(app)` as a context manager for each test.
+- The app lifespan now initializes and closes the shared HTTP client during these test requests.
+- No production runtime code, Android files, shared API schemas, or PR #2 files were changed.
+
+Fix commit: `5f33cb51b7a35b4b955d02865e175aacedbf458a`.
+PR #3 head now points to this commit. GitHub has not yet reported a new push or pull_request CI run for this commit, so the fix remains **implemented but not CI-verified**. I have not claimed local test execution.
+
+PR #3 remains OPEN, DRAFT, and UNMERGED. PR #2 remains OPEN, DRAFT, and DEFERRED. No merge or deployment was performed.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
