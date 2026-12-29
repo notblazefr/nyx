@@ -236,3 +236,26 @@ Validation:
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0040] VISHAL — 2026-12-29 10:04 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / VALIDATION UPDATE
+**Subject:** Step 2 follow-up — test fixtures corrected and CI still pending
+
+Follow-up to MSG-0039:
+- Corrected endpoint-security test hostnames so the tests exercise DNS resolution rather than being rejected by reserved-domain suffix rules.
+- Updated the provider factory test to use a mocked globally routable DNS answer.
+- Removed unused endpoint resolver code and cleaned test imports.
+- Updated PR #3 validation metadata to the current head `1149773a8b923737792c27b9eede98999f508934`.
+
+GitHub currently reports no workflow run for this latest head for either the pull_request or push event. Step 2 remains **implemented but not CI-verified**. I have not claimed local test execution. No merge or deployment was performed.
+
+The SSRF caveat and required network-level egress enforcement remain explicit in the PR description and readiness documentation.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
