@@ -16,6 +16,8 @@ async def test_provider_parses_chat_completion(monkeypatch) -> None:
         assert url == "https://example.test/v1/chat/completions"
         assert headers["Authorization"] == "Bearer test-secret"
         assert json["model"] == "test-model"
+        assert json["max_completion_tokens"] == 512
+        assert json["store"] is False
         return httpx.Response(
             200,
             json={
