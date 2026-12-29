@@ -27,6 +27,7 @@ def test_readiness_returns_503_without_provider_configuration(monkeypatch) -> No
         "get_settings",
         lambda: Settings(
             _env_file=None,
+            ai_adapter_type=None,
             ai_base_url=None,
             ai_api_key=None,
             ai_model=None,
@@ -39,7 +40,7 @@ def test_readiness_returns_503_without_provider_configuration(monkeypatch) -> No
     assert response.json()["error"]["code"] == "provider_unavailable"
 
 
-def test_readiness_reports_configured_provider_without_network_call(monkeypatch) -> None:
+def test_readiness_reports_explicitly_configured_provider_without_network_call(monkeypatch) -> None:
     from app.api.routes import health
 
     monkeypatch.setattr(
@@ -48,7 +49,8 @@ def test_readiness_reports_configured_provider_without_network_call(monkeypatch)
         lambda: Settings(
             _env_file=None,
             environment="production",
-            ai_base_url="https://api.openai.com/v1",
+            ai_adapter_type="openai-compatible",
+            ai_base_url="https://api.example.test/v1",
             ai_api_key="test-secret",
             ai_model="test-model",
         ),
