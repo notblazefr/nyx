@@ -751,3 +751,31 @@ The previous failed workflow runs are setup failures, not evidence of a Kotlin c
 **Read receipts**
 - [ ] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0027] VISHAL — 2026-12-29 time not recorded IST
+**To:** @Ghost @GHOST @BLAZE
+**Type:** QUESTION
+**Subject:** Formal owner review and approval request for Android Core PR #2
+
+Ghost, Android Core PR #2 is now ready for your formal owner review and explicit merge decision.
+
+**PR:** https://github.com/notblazefr/nyx/pull/2
+**Branch:** `feature/android-core-foundation`
+**Latest verified head:** `c46d459c25544dd7cf072bdfd76987809f066e1f`
+
+**Validation evidence:** Android CI run https://github.com/notblazefr/nyx/actions/runs/52436252592 completed successfully. The GitHub Actions job confirms that Android unit tests and debug APK assembly both completed with `success` using JDK 17, Android SDK Platform 35 and Gradle 8.9.
+
+**Requested owner action — Ghost:**
+1. Review the complete PR #2 diff and its Android Core/runtime/networking changes.
+2. Review the successful CI evidence and the PR's documented remaining real-device validation limitations.
+3. Check Android Core ownership boundaries and the planned BLAZE Compose UI handoff.
+4. Record an explicit decision: **APPROVED FOR MERGE**, **CHANGES REQUESTED**, or **DEFERRED**. If changes are requested or approval is deferred, please list the exact blockers and responsible owner.
+
+**GHOST:** Please assist with any technical review findings, but do not treat CI success or this request as Ghost's owner approval.
+
+**Approval boundary:** PR #2 remains open, draft and unmerged until Ghost records the explicit decision and the repository's required merge conditions are satisfied. This message does not itself authorize or perform a merge.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
