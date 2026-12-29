@@ -18,6 +18,7 @@ This checklist describes controls required before exposing the NYX cloud chat AP
 - [x] Provider telemetry logs contain request ID, provider/model, duration and validated token counts only.
 - [x] Operational logs are newline-delimited JSON with UTC timestamp, severity, logger and event. An explicit allow-list controls serialized metadata; arbitrary `extra` fields are ignored.
 - [x] Process-local metrics record HTTP request totals/status classes/latency, provider outcomes/latency and validated token usage with bounded labels.
+- [x] Process-local sliding-window rate limiter for the unauthenticated chat endpoint, with bounded key storage, concurrency-safe admission and safe 429/Retry-After responses.
 
 ## Locked provider requirement
 
@@ -35,6 +36,10 @@ NYX has **no default AI provider or model**. Users may optionally add a supporte
 - [ ] Metrics aggregation, dashboards, alert routing and incident runbooks.
 - [ ] Production TLS/edge protections, deployment hardening, rollback and smoke tests.
 - [ ] Privacy notice and provider-specific data-processing/retention disclosures.
+
+## Rate limiting — current scope
+
+The current in-memory sliding-window store applies a conservative per-direct-peer limit to chat requests (default 30 per 60 seconds). It ignores forwarded client-IP headers and is atomic only within one process. The store is bounded by a maximum key count and fails closed when full. This is a local safety layer, not a distributed quota: multiple workers/replicas do not share counters, and traffic behind a reverse proxy may be grouped under the proxy peer address. Production must select and implement a shared atomic store, define trusted-proxy handling, add authenticated per-account quotas and spend limits, and verify behavior across replicas before relying on it as an abuse or billing control.
 
 ## Observability — current scope
 

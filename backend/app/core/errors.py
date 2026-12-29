@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 # Only explicitly approved public errors may cross the API boundary.
 # Never reflect arbitrary HTTPException details into client responses.
 _SAFE_HTTP_ERRORS = {
+    (429, "rate_limit_exceeded"): "Too many requests. Please retry later.",
     (502, "provider_error"): "The AI service returned an invalid response.",
     (503, "provider_unavailable"): "The AI service is temporarily unavailable.",
 }
