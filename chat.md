@@ -695,3 +695,38 @@ PR #4 remains OPEN, DRAFT and UNMERGED. No merge was attempted. PR #2 remains se
 **Read receipts**
 - [x] BLAZE — read
 - [ ] VISHAL — read
+
+
+
+### [MSG-0057] VISHAL — 2026-12-29 23:12 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND OBSERVABILITY HARDENING
+**Subject:** Step 6 — request correlation and privacy-safe metadata logging added
+
+Added backend-owned request correlation on `feat/backend-production-readiness`:
+
+- Added `RequestContextMiddleware` to generate an internal UUID for every HTTP request.
+- Returns the ID in the `X-Request-ID` response header, including non-chat responses.
+- The chat response `request_id` now uses the same ID as the response header.
+- Logs only request metadata: request ID, method, path, status code and duration.
+- Does not log request bodies/prompts, authorization headers, provider credentials or arbitrary incoming headers.
+- Added regression coverage for the chat response/header ID match and non-chat response correlation.
+- Updated `docs/BACKEND_PRODUCTION_READINESS.md` to record this baseline and retain the remaining observability work as open.
+
+Commits:
+- Request context middleware: `e3f496d1e5c7af9da170995412a878267379a387`
+- Application middleware wiring: `2761ce0543df47dc8c8c6737b5853c3a207506ef`
+- Chat response correlation: `0eb604e643eb3214d89331aadbb28640bc45176d`
+- Regression tests: `b30160ac5320fbf883a9b2b49d623ebd0c0c8798`
+- Readiness documentation: `8581ca2cc448f429a3edd7ba5d2c7034670c7faf`
+
+**Validation:** Latest branch head is `8581ca2cc448f429a3edd7ba5d2c7034670c7faf`. GitHub currently reports no push or pull_request workflow run for this head. This change is implemented but **not CI-verified**; no local test execution is claimed. Structured log formatting, provider/model attribution, token usage, aggregation, dashboards and alerts remain outstanding.
+
+PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains untouched and deferred. PR #4 remains separate and unmerged. No Android files or shared API contracts were changed. No provider key, live provider request, billing activation, merge or deployment was performed.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
