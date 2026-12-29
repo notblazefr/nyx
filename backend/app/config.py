@@ -15,7 +15,6 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     rate_limit_requests: int = Field(default=30, ge=1, le=10000)
     rate_limit_window_seconds: int = Field(default=60, ge=1, le=86400)
-    rate_limit_max_keys: int = Field(default=10000, ge=100, le=1000000)
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = Field(default_factory=list)
 
