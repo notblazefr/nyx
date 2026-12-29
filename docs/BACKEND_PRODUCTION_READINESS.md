@@ -44,7 +44,7 @@ This checklist describes the controls required before exposing the NYX cloud cha
 - [ ] **Provider configuration validation:** validate credentials and model availability safely without leaking provider errors or secrets.
 - [ ] **Connection lifecycle:** reuse an application-scoped HTTP client with explicit connect/read/write/pool timeouts and bounded connection limits.
 - [ ] **Observability:** structured logs with request ID, route, status, duration, selected provider/model, and token usage when available. Never log API keys, authorization headers, or full prompts by default.
-- [ ] **Readiness vs liveness:** keep liveness independent of provider availability; readiness must not assume one global provider is configured.
+- [x] **Readiness vs liveness (basic process check):** `/health` reports process liveness and `/ready` reports backend-instance readiness independently of any user's AI provider. NYX has no global/default provider. Add database/KMS/identity dependency checks to readiness only when those production dependencies are introduced; provider availability is evaluated in the authenticated user's request context.
 - [ ] **CORS:** apply an explicit allow-list only if browser clients are supported. Native Android requests do not require CORS.
 - [ ] **Transport and edge security:** HTTPS termination, request body limits, security headers where applicable, trusted proxy configuration, and edge DDoS protection.
 - [ ] **Deployment:** reproducible container image, non-root runtime, pinned/controlled dependencies, environment-based infrastructure secrets, and documented rollback.
@@ -55,6 +55,10 @@ This checklist describes the controls required before exposing the NYX cloud cha
 ## Provider endpoint validation — current scope
 
 The current validator runs when the temporary environment-backed adapter is constructed. It requires HTTPS, rejects URL userinfo/query/fragment and non-standard ports, rejects local/special-use hostnames and any DNS response containing a non-global address, and normalizes the base URL. HTTPX redirect following is explicitly disabled. DNS validation alone cannot eliminate rebinding/time-of-check-to-time-of-use risk because the HTTP client performs its own connection lookup. Do not treat this change as production approval for arbitrary custom endpoints; network egress enforcement remains mandatory.
+
+## Readiness endpoint semantics
+
+`/api/v1/health` is a liveness endpoint. `/api/v1/ready` is a backend-instance readiness endpoint and must not depend on a globally configured AI provider, because provider configuration is user-scoped and NYX has no default provider/model. The current readiness response confirms only that this API instance is ready to accept requests; it does not claim that a particular user's provider is configured or reachable. Add checks for mandatory shared infrastructure (such as database, identity verification, or KMS) only when those dependencies are selected and implemented.
 
 ## Credential vault design status
 
