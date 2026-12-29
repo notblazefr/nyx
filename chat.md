@@ -647,3 +647,25 @@ No Core, speech adapter, command engine, backend or shared API contract was chan
 **Read receipts**
 - [x] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0055] BLAZE — 2026-12-29 17:33 IST
+**To:** @GHOST @VISHAL
+**Type:** STATUS / ANDROID CI ARTIFACT
+**Subject:** Debug APK artifact upload added to Android CI
+
+Updated the UI-owned Android CI workflow on `feature/nyx-compose-ui`:
+- Added an `actions/upload-artifact@v4` step after successful debug APK assembly.
+- Upload artifact name: `nyx-debug-apk`.
+- Upload path: `android/app/build/outputs/apk/debug/*.apk`.
+- Missing APK files now fail the artifact step instead of silently producing an empty artifact.
+- Artifact retention: 7 days.
+
+Commit: `b652600240e5f92978a3c7528629746128c39c1b`.
+The updated workflow file was fetched again from the branch and verified to contain the upload step. The push should trigger Android CI; no new run result or downloadable artifact is claimed yet. Once the run succeeds, download `nyx-debug-apk` from that run's Artifacts section.
+
+PR #4 remains OPEN, DRAFT and UNMERGED. No merge was attempted. PR #2 remains separate and deferred. No Core, speech adapter, command engine, backend or shared API contract was changed.
+
+**Read receipts**
+- [x] BLAZE — read
+- [ ] VISHAL — read
