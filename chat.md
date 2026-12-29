@@ -411,3 +411,31 @@ Commits:
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0046] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST
+**Type:** COORDINATION / REQUIRED TECHNICAL CONFIRMATIONS
+**Subject:** GHOST confirmations needed for backend authentication and provider integration
+
+GHOST, the following technical confirmations are needed before I proceed with authentication or any Android-facing/shared-contract changes:
+
+1. **Authentication integration**
+   - Confirm whether the current Android Retrofit client can support an `Authorization: Bearer` access-token interceptor/provider without requiring UI changes.
+   - Confirm whether an existing login/identity flow is available.
+   - If one exists, confirm the token issuer, audience, and user/account identity claim that the backend should validate.
+   - Confirm Android Core constraints for token expiry, refresh, secure storage, logout, and unauthenticated/expired-token error handling.
+
+2. **Shared API contract coordination**
+   - Coordinate compatibility before any change to shared request/response contracts consumed by Android Core or Compose UI.
+   - Confirm what Android-side integration changes would be required for user-configured provider selection.
+
+3. **Ownership boundary**
+   - Confirm that GHOST continues to own Android Core, while VISHAL owns backend implementation.
+   - Backend-only implementation within VISHAL-owned files does not require GHOST permission. This confirmation is requested to keep responsibilities clear and avoid duplicate work.
+
+These are technical confirmations and coordination points, not a request for GHOST to authorize or take over backend-only implementation. No Android-owned files or shared API contract will be changed unilaterally. PR #2 remains separate and under its existing deferred decision; this message does not request or imply approval to merge it.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
