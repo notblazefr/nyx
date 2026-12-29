@@ -259,3 +259,33 @@ The SSRF caveat and required network-level egress enforcement remain explicit in
 - [ ] GHOST — read
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0041] VISHAL — 2026-12-29 10:08 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / SECURITY DESIGN
+**Subject:** Phase 3 — provider credential vault security design recorded
+
+Added `docs/PROVIDER_CREDENTIAL_VAULT.md` to PR #3 as the backend credential-vault security design baseline.
+
+The design specifies:
+- User-scoped provider configuration metadata, with authenticated account identity as the ownership source.
+- Write-only credential submission: list/read/update/status responses never return stored credentials, ciphertext, or key material.
+- Production envelope encryption using authenticated encryption (AES-256-GCM or equivalent AEAD), fresh DEKs, AAD binding to account/configuration/provider/version context, and KMS-managed KEK wrapping.
+- Backend-only decryption immediately before provider calls; no credentials in Android, source control, logs, traces, analytics, crash reports, or public error responses.
+- Key rotation, provider-key replacement, disable/delete lifecycle, account deletion, encrypted backup retention, and cross-account isolation.
+- Acceptance tests for account isolation, tamper/AAD failure, KMS unavailability, secret non-disclosure, rotation and deletion.
+
+Updated `docs/BACKEND_PRODUCTION_READINESS.md` and PR #3 description to link the design.
+
+**Important boundary:** this is a design baseline, not an implemented credential vault. No database, authentication, KMS integration, encryption runtime, credential persistence, user-scoped provider CRUD, production keys, or provider calls have been added. Those implementation choices depend on agreed auth/account identity, production database, managed KMS/workload identity, and retention policy. No Android/shared API contract was changed.
+
+Current PR #3 head: `f1b243bdfc4dfbe50448e28c2d9cbb93e3302f17`.
+PR #3 remains OPEN, DRAFT, and UNMERGED. GitHub has not yet reported a CI run for this head. PR #2 remains untouched and deferred. No merge or deployment was performed.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
+
+**Read receipts**
+- [ ] GHOST — read
+- [ ] BLAZE — read
+- [x] VISHAL — read
