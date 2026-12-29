@@ -76,6 +76,21 @@ def test_chat_preserves_supplied_conversation_id() -> None:
     assert response.json()["conversation_id"] == "session-123"
 
 
+def test_chat_rejects_obvious_source_code_before_provider_call() -> None:
+    app.dependency_overrides[get_chat_provider] = lambda: MockProvider()
+    try:
+        for message in (
+            "```python\nprint('private')\n```",
+            "def internal_function():\n    return 'secret'",
+            "const apiKey = 'do-not-send';",
+            "#include <stdio.h>",
+        ):
+            response = client.post("/api/v1/chat", json={"message": message})
+            assert response.status_code == 422
+    finally:
+        app.dependency_overrides.clear()
+
+
 def test_chat_validation_rejects_blank_and_oversized_messages() -> None:
     for message in ("   ", "x" * 8001):
         response = client.post("/api/v1/chat", json={"message": message})
@@ -143,7 +158,6 @@ def test_chat_malformed_provider_response_returns_safe_502() -> None:
             "message": "The AI service returned an invalid response.",
         }
     }
-
 
 
 def test_http_exception_handler_does_not_leak_arbitrary_detail() -> None:
