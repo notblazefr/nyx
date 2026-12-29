@@ -53,6 +53,7 @@ def client() -> Iterator[TestClient]:
 
 
 def test_chat_success_matches_v1_contract(client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level("INFO", logger="nyx.provider")
     app.dependency_overrides[get_chat_provider] = lambda: MockProvider()
     try:
         response = client.post(
