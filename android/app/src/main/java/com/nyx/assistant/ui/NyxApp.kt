@@ -10,6 +10,13 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -62,6 +69,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -191,36 +199,49 @@ fun NyxApp() {
                     .padding(innerPadding)
                     .background(NyxColors.Background)
             ) {
-                when (selectedTab) {
-                    NyxTab.HOME -> HomeScreen(
-                        state = assistantState,
-                        isOnline = isOnline,
-                        onVoiceClick = ::handleVoiceButton,
-                        onSendCommand = controller::submitText,
-                        onConfirm = controller::confirmPendingAction,
-                        onCancel = controller::cancelPendingAction
-                    )
-                    NyxTab.CHAT -> ChatScreen(
-                        state = assistantState,
-                        isOnline = isOnline,
-                        lines = chatLines,
-                        onSendLocalCommand = { text ->
-                            chatLines.add(ChatLine(text, fromUser = true))
-                            controller.submitText(text)
-                        }
-                    )
-                    NyxTab.SETTINGS -> SettingsScreen(
-                        isOnline = isOnline,
-                        microphoneGranted = micGranted,
-                        onRequestMicrophone = ::requestMicrophonePermission,
-                        onOpenAppSettings = {
-                            val intent = Intent(
-                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.fromParts("package", context.packageName, null)
-                            )
-                            context.startActivity(intent)
-                        }
-                    )
+                AnimatedContent(
+                    targetState = selectedTab,
+                    transitionSpec = {
+                        (fadeIn(tween(260, easing = FastOutSlowInEasing)) +
+                            slideInVertically(
+                                animationSpec = tween(300, easing = FastOutSlowInEasing),
+                                initialOffsetY = { it / 28 }
+                            )) togetherWith
+                            fadeOut(tween(150)) using SizeTransform(clip = false)
+                    },
+                    label = "nyx-tab-transition"
+                ) { tab ->
+                    when (tab) {
+                        NyxTab.HOME -> HomeScreen(
+                            state = assistantState,
+                            isOnline = isOnline,
+                            onVoiceClick = ::handleVoiceButton,
+                            onSendCommand = controller::submitText,
+                            onConfirm = controller::confirmPendingAction,
+                            onCancel = controller::cancelPendingAction
+                        )
+                        NyxTab.CHAT -> ChatScreen(
+                            state = assistantState,
+                            isOnline = isOnline,
+                            lines = chatLines,
+                            onSendLocalCommand = { text ->
+                                chatLines.add(ChatLine(text, fromUser = true))
+                                controller.submitText(text)
+                            }
+                        )
+                        NyxTab.SETTINGS -> SettingsScreen(
+                            isOnline = isOnline,
+                            microphoneGranted = micGranted,
+                            onRequestMicrophone = ::requestMicrophonePermission,
+                            onOpenAppSettings = {
+                                val intent = Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", context.packageName, null)
+                                )
+                                context.startActivity(intent)
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -545,7 +566,14 @@ private fun StatusPill(isOnline: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Box(Modifier.size(6.dp).background(tint, CircleShape))
+            val statusTransition = rememberInfiniteTransition(label = "status-pulse")
+            val dotAlpha by statusTransition.animateFloat(
+                initialValue = 0.55f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(1000), repeatMode = RepeatMode.Reverse),
+                label = "status-dot-alpha"
+            )
+            Box(Modifier.size(6.dp).alpha(dotAlpha).background(tint, CircleShape))
             Text(if (isOnline) "ONLINE" else "OFFLINE", color = tint, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
         }
     }
@@ -560,12 +588,26 @@ private fun VoiceOrb(phase: AssistantPhase, onClick: () -> Unit) {
         animationSpec = infiniteRepeatable(tween(1900), repeatMode = RepeatMode.Reverse),
         label = "orb-pulse"
     )
-    val active = phase == AssistantPhase.LISTENING || phase == AssistantPhase.SPEAKING
-    val accent = if (phase == AssistantPhase.ERROR) NyxColors.Error else NyxColors.Cyan
+    val active = phase == AssistantPhase.LISTENING || phase == AssistantPhase.SPEAKING ||
+        phase == AssistantPhase.PROCESSING
+    val accent = when (phase) {
+        AssistantPhase.ERROR -> NyxColors.Error
+        AssistantPhase.SPEAKING -> NyxColors.Violet
+        else -> NyxColors.Cyan
+    }
+    val glow by transition.animateFloat(
+        initialValue = 0.16f,
+        targetValue = if (active) 0.34f else 0.20f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(if (active) 1050 else 2100, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "orb-glow"
+    )
     Box(
         modifier = Modifier.size(190.dp).scale(if (active) pulse else 1f)
             .clip(CircleShape)
-            .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.24f), NyxColors.Violet.copy(alpha = 0.12f), NyxColors.Surface)))
+            .background(Brush.radialGradient(listOf(accent.copy(alpha = glow), NyxColors.Violet.copy(alpha = 0.16f), NyxColors.Surface)))
             .border(1.dp, accent.copy(alpha = 0.55f), CircleShape)
             .padding(12.dp)
             .clip(CircleShape)
