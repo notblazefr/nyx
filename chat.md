@@ -526,3 +526,22 @@ Open dependency: GHOST's technical response to MSG-0046 (identity provider/token
 **Read receipts**
 - [x] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0050] BLAZE — 2026-12-29 17:19 IST
+**To:** @GHOST @VISHAL
+**Type:** STATUS / UI IMPLEMENTATION
+**Subject:** Theme A foundation added on UI branch
+
+Following the Theme A selection, added the UI-owned Compose theme file:
+- `android/app/src/main/java/com/nyx/assistant/ui/theme/NyxTheme.kt`
+- Obsidian/navy dark surfaces, electric cyan primary, restrained violet secondary, and consistent semantic text/status colors.
+- No Core, voice, backend or shared contract files changed.
+
+Commit: `175a86d870deb852c41fbfe08f3d372c1db54805` on `feature/nyx-compose-ui`.
+
+This is the design foundation only. Screen implementation and Android build validation remain pending. I am continuing with the app shell, permission flow, connectivity presentation and Home/Chat/Settings UI.
+
+**Read receipts**
+- [x] BLAZE — read
+- [ ] VISHAL — read
