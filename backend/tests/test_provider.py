@@ -127,7 +127,13 @@ def test_build_chat_provider_does_not_fall_back_for_unknown_type() -> None:
     assert build_chat_provider(settings) is None
 
 
-def test_build_chat_provider_builds_explicit_compatible_adapter() -> None:
+def test_build_chat_provider_builds_explicit_compatible_adapter(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "app.providers.endpoint_security.socket.getaddrinfo",
+        lambda host, port, **kwargs: [
+            (2, 1, 6, "", ("93.184.216.34", port))
+        ],
+    )
     settings = Settings(
         ai_adapter_type="openai-compatible",
         ai_base_url="https://example.test/v1",
