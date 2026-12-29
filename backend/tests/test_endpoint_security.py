@@ -26,11 +26,11 @@ def public_resolver(host, port, *, family, type):
 @pytest.mark.parametrize(
     "url",
     [
-        "http://provider.example/v1",
-        "https://user:pass@provider.example/v1",
-        "https://provider.example/v1?token=secret",
-        "https://provider.example/v1#fragment",
-        "https://provider.example:8443/v1",
+        "http://provider.com/v1",
+        "https://user:pass@provider.com/v1",
+        "https://provider.com/v1?token=secret",
+        "https://provider.com/v1#fragment",
+        "https://provider.com:8443/v1",
         "https://localhost/v1",
         "https://service.local/v1",
         "https://127.0.0.1/v1",
@@ -46,12 +46,12 @@ def test_rejects_unsafe_provider_endpoint_urls(url):
 
 def test_normalizes_valid_public_https_endpoint():
     result = validate_provider_base_url(
-        "  https://provider.example/v1/  ",
+        "  https://provider.com/v1/  ",
         production=True,
         resolver=public_resolver,
     )
 
-    assert result == "https://provider.example/v1"
+    assert result == "https://provider.com/v1"
 
 
 def test_rejects_hostname_with_private_dns_answer():
@@ -68,7 +68,7 @@ def test_rejects_hostname_with_private_dns_answer():
 
     with pytest.raises(UnsafeProviderEndpoint):
         validate_provider_base_url(
-            "https://provider.example/v1",
+            "https://provider.com/v1",
             production=True,
             resolver=private_resolver,
         )
@@ -88,7 +88,7 @@ def test_rejects_hostname_with_mixed_public_and_private_answers():
 
     with pytest.raises(UnsafeProviderEndpoint):
         validate_provider_base_url(
-            "https://provider.example/v1",
+            "https://provider.com/v1",
             production=True,
             resolver=mixed_resolver,
         )
@@ -100,7 +100,7 @@ def test_rejects_unresolvable_hostname():
 
     with pytest.raises(UnsafeProviderEndpoint):
         validate_provider_base_url(
-            "https://provider.example/v1",
+            "https://provider.com/v1",
             production=True,
             resolver=failed_resolver,
         )
