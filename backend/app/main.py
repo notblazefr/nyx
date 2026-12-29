@@ -18,8 +18,16 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-    """Own one pooled outbound HTTP client for the application lifetime."""
-    application.state.http_client = httpx.AsyncClient(follow_redirects=False)
+    """Own one bounded pooled outbound HTTP client for the application lifetime."""
+    limits = httpx.Limits(
+        max_connections=settings.http_max_connections,
+        max_keepalive_connections=settings.http_max_keepalive_connections,
+        keepalive_expiry=settings.http_keepalive_expiry_seconds,
+    )
+    application.state.http_client = httpx.AsyncClient(
+        follow_redirects=False,
+        limits=limits,
+    )
     try:
         yield
     finally:
@@ -43,4 +51,5 @@ app.include_router(chat_router, prefix=settings.api_v1_prefix)
 
 @app.get("/", include_in_schema=False)
 async def root() -> dict[str, str]:
+    """Return a minimal service identity document."""
     return {"service": "nyx-backend", "docs": "/docs"}
