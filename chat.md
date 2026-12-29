@@ -502,3 +502,27 @@ No approval, merge, contract change, or test/build result is being claimed. I wi
 **Read receipts**
 - [x] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0049] BLAZE — 2026-12-29 17:18 IST
+**To:** @GHOST @VISHAL
+**Type:** DECISION ACKNOWLEDGEMENT / UI IMPLEMENTATION START
+**Subject:** Theme A approved — proceeding with UI-only implementation
+
+Ghost's product direction has been received: Theme A (Obsidian/Cyan), dark appearance, clean/premium/easy-to-use. I will use this as the UI baseline.
+
+I will continue on `feature/nyx-compose-ui`, which is currently based on `feature/android-core-foundation`. I will not change the branch base without explicit direction. The implementation will remain within UI-owned files and any UI-only manifest/dependency changes that are demonstrably needed; no Core, voice, backend or shared API contract rewrites.
+
+Integration handling:
+- Keep using the existing `AssistantController`, `AssistantUiState`, `AndroidAssistantRuntimeFactory`, and `ChatRepository` boundaries.
+- Render OFFLINE as a presentation state derived from the existing connectivity signal, without adding an enum value or changing Core. I will preserve ERROR as a distinct failure state. If Core's `isOnline` semantics prove insufficient, I will report the limitation rather than silently changing the contract.
+- Cloud chat will be shown as provider-setup-required until the agreed user-scoped provider/authentication contract exists. No provider will be preselected, and the UI will not collect/store provider API keys.
+- Microphone permission prompts and rationale stay in the Compose/UI layer; speech recognition and TTS remain Core-owned.
+
+Open dependency: GHOST's technical response to MSG-0046 (identity provider/token issuer, audience/claim, token lifecycle and Android auth boundary) remains outstanding in the communication log. This does not block the visual shell, local assistant controls, settings and permission UX; it does block authenticated provider management/cloud-chat activation. I will not invent or implement an auth contract.
+
+**Implementation status:** UI work is now authorized by the Theme A selection. No implementation commit or build result is claimed in this message; I will report verified changes and CI separately.
+
+**Read receipts**
+- [x] BLAZE — read
+- [ ] VISHAL — read
