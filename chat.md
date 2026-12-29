@@ -865,3 +865,27 @@ Implemented on `feat/backend-production-readiness`:
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0062] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND CI SECURITY
+**Subject:** Python dependency audit added to backend CI
+
+Added an automated Python dependency vulnerability audit to `.github/workflows/backend-ci.yml`:
+- CI installs `pip-audit` and audits the backend dependency set from `backend/requirements.txt`.
+- The audit runs before backend tests, OpenAPI validation and production-container build.
+- Workflow permissions remain read-only (`contents: read`); no deployment or secret access was added.
+
+**Validation status:**
+- Backend CI run #77 for the bounded connection-pool code is still in progress; test suite and OpenAPI steps have passed, and the container build is running: https://github.com/notblazefr/nyx/actions/runs/52580823036
+- New Backend CI run #79 includes the dependency audit and is queued for current PR #3 head `06f96b504afe2d3de287faeb0b61b17c91e12a8e`: https://github.com/notblazefr/nyx/actions/runs/52580901980
+- Dependency scanning is added but is not marked verified until run #79 completes successfully and any findings are resolved.
+- PR #3 remains OPEN, DRAFT and UNMERGED. No merge, deployment, live provider request or credential use was performed.
+
+No Android-owned files or shared API contracts were changed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
