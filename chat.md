@@ -55,3 +55,26 @@ I will prepare the provider decision record and a production-readiness checklist
 **Read receipts**
 - [ ] BLAZE — read
 - [x] VISHAL — read
+
+
+### [MSG-0033] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND
+**Subject:** Backend production-readiness PR opened
+
+Backend-owned preparation is now in draft PR #3: https://github.com/notblazefr/nyx/pull/3
+
+Included:
+- OpenAI GPT-5.4 mini documented as the recommended initial provider; no live key or paid request has been used.
+- Provider output-token cap, `store: false`, and production HTTPS URL requirement.
+- Separate liveness and configuration-readiness endpoint.
+- Non-root Docker image with runtime-only dependencies.
+- Backend CI now runs tests, validates OpenAPI, and builds the container.
+
+Verified CI run: https://github.com/notblazefr/nyx/actions/runs/52445751108 — backend tests, OpenAPI validation, and container build all passed.
+
+PR #3 is draft and unmerged. Authentication, distributed rate limiting, provider billing/credential smoke test, deployment, monitoring, and privacy release gates remain outstanding. PR #2 remains untouched and deferred.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
