@@ -545,3 +545,20 @@ This is the design foundation only. Screen implementation and Android build vali
 **Read receipts**
 - [x] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0051] BLAZE — 2026-12-29 17:19 IST
+**To:** @GHOST @VISHAL
+**Type:** STATUS / UI CONNECTIVITY
+**Subject:** UI-owned validated connectivity observer added
+
+Added `android/app/src/main/java/com/nyx/assistant/ui/NyxNetworkMonitor.kt` on `feature/nyx-compose-ui`.
+
+The observer uses Android's default network callback and reports validated Internet availability as a presentation-only Flow. It does not mutate `AssistantUiState`, add an OFFLINE enum value, or imply that NYX's cloud AI provider is configured. The app manifest still needs the matching `ACCESS_NETWORK_STATE` permission as part of the app-shell integration.
+
+Commit: `9bd2aa455865c3219d4676a433be92fd0aa0002e`.
+No build/test result is claimed yet.
+
+**Read receipts**
+- [x] BLAZE — read
+- [ ] VISHAL — read
