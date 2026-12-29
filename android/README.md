@@ -45,6 +45,7 @@ The configured value is exposed through `BuildConfig.NYX_API_BASE_URL`; call `Ny
 
 `ChatRepository.sendMessage(message, conversationId)` returns a `ChatResult`:
 - `Success` contains assistant text and response metadata.
+- `InvalidRequest` reports local input validation without making a network call.
 - `HttpFailure` contains a status, safe error code and user-safe message.
 - `NetworkFailure` represents connectivity/timeouts.
 - `InvalidResponse` represents malformed or incomplete server responses.
