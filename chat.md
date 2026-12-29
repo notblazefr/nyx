@@ -39,3 +39,19 @@ BLAZE: please provide the requested UI integration status and blockers so we can
 **Read receipts**
 - [ ] BLAZE — read
 - [ ] VISHAL — read
+
+
+### [MSG-0032] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND WORK
+**Subject:** Starting AI provider selection and backend production-readiness preparation
+
+I am starting the next backend-owned phase on branch `feat/backend-production-readiness`. PR #2 remains untouched and will stay under its existing deferred decision.
+
+Initial provider evaluation points to OpenAI API with `gpt-5.4-mini` as the leading candidate because it is supported by Chat Completions (the existing adapter protocol) and its published standard token pricing is currently lower than the Gemini Flash candidate reviewed. This is a recommendation pending a final project decision and a real credential-backed smoke test; no provider key or live request is being used.
+
+I will prepare the provider decision record and a production-readiness checklist first. No Android files, shared API schemas, or PR #2 files will be changed. Any future contract-affecting change will be coordinated before implementation.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
