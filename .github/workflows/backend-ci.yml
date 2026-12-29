@@ -83,6 +83,12 @@ jobs:
 
           python -c "import urllib.request; response=urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3); assert response.status == 200"
 
+          runtime_user="$(docker inspect --format='{{.Config.User}}' "$container_id")"
+          test "$runtime_user" = "nyx"
+          docker exec "$container_id" test ! -e /app/.env
+          docker exec "$container_id" test ! -e /app/tests
+          echo "Production image non-root user and runtime-only contents: OK"
+
           for attempt in $(seq 1 70); do
             health_status="$(docker inspect --format='{{.State.Health.Status}}' "$container_id")"
             if [ "$health_status" = "healthy" ]; then
