@@ -81,12 +81,18 @@ class OpenAICompatibleChatProvider:
         model: str,
         timeout_seconds: float = 20.0,
         max_output_tokens: int = 512,
+        client: httpx.AsyncClient | None = None,
     ) -> None:
         self._base_url = base_url.rstrip("/")
         self._api_key = api_key
         self.model = model
         self._timeout_seconds = timeout_seconds
         self._max_output_tokens = max_output_tokens
+        self._client = client
+
+    def set_client(self, client: httpx.AsyncClient) -> None:
+        """Attach the application-scoped client used for pooled connections."""
+        self._client = client
 
     async def complete(self, message: str) -> ChatCompletion:
         url = f"{self._base_url}/chat/completions"
@@ -103,8 +109,11 @@ class OpenAICompatibleChatProvider:
         }
 
         try:
-            async with httpx.AsyncClient(timeout=self._timeout_seconds, follow_redirects=False) as client:
-                response = await client.post(url, headers=headers, json=payload)
+            if self._client is not None:
+                response = await self._client.post(url, headers=headers, json=payload, timeout=self._timeout_seconds)
+            else:
+                async with httpx.AsyncClient(timeout=self._timeout_seconds, follow_redirects=False) as client:
+                    response = await client.post(url, headers=headers, json=payload)
         except httpx.HTTPError as exc:
             raise ProviderUnavailableError from exc
 
@@ -161,6 +170,7 @@ def build_provider_registry() -> ProviderAdapterRegistry:
 def build_chat_provider(
     settings: Settings,
     registry: ProviderAdapterRegistry | None = None,
+    client: httpx.AsyncClient | None = None,
 ) -> ChatProvider | None:
     """Build only the adapter type explicitly named in settings.
 
@@ -174,6 +184,9 @@ def build_chat_provider(
 
     selected_registry = registry or build_provider_registry()
     try:
-        return selected_registry.create(adapter_type, settings)
+        provider = selected_registry.create(adapter_type, settings)
     except ProviderAdapterNotRegisteredError:
         return None
+    if provider is not None and client is not None and hasattr(provider, "set_client"):
+        provider.set_client(client)
+    return provider
