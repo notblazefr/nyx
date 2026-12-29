@@ -136,7 +136,7 @@ def test_build_chat_provider_builds_explicit_compatible_adapter(monkeypatch) -> 
     )
     settings = Settings(
         ai_adapter_type="openai-compatible",
-        ai_base_url="https://example.test/v1",
+        ai_base_url="https://api.provider.com/v1",
         ai_api_key="test-secret",
         ai_model="test-model",
     )
