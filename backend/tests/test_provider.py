@@ -1,12 +1,17 @@
-"""Tests for the OpenAI-compatible provider adapter."""
+"""Tests for the provider adapter registry and OpenAI-compatible adapter."""
 
 import httpx
 import pytest
 
+from app.config import Settings
 from app.providers.chat import (
+    ChatCompletion,
     OpenAICompatibleChatProvider,
+    ProviderAdapterNotRegisteredError,
+    ProviderAdapterRegistry,
     ProviderResponseError,
     ProviderUnavailableError,
+    build_chat_provider,
 )
 
 
@@ -69,3 +74,69 @@ async def test_provider_rejects_malformed_json_shape(monkeypatch) -> None:
 
     with pytest.raises(ProviderResponseError):
         await provider.complete("Hello")
+
+
+def test_registry_creates_only_explicitly_requested_adapter() -> None:
+    settings = Settings()
+    created = object()
+
+    registry = ProviderAdapterRegistry()
+    registry.register("custom-test", lambda configured: created)
+
+    assert registry.registered_types == ("custom-test",)
+    assert registry.create("custom-test", settings) is created
+
+
+def test_registry_rejects_duplicate_and_empty_adapter_names() -> None:
+    registry = ProviderAdapterRegistry()
+    factory = lambda settings: None
+    registry.register("custom-test", factory)
+
+    with pytest.raises(ValueError):
+        registry.register("custom-test", factory)
+    with pytest.raises(ValueError):
+        registry.register("   ", factory)
+
+
+def test_registry_does_not_fall_back_for_unknown_adapter() -> None:
+    registry = ProviderAdapterRegistry()
+    registry.register("known", lambda settings: None)
+
+    with pytest.raises(ProviderAdapterNotRegisteredError):
+        registry.create("unknown", Settings())
+
+
+def test_build_chat_provider_requires_explicit_adapter_type() -> None:
+    settings = Settings(
+        ai_base_url="https://example.test/v1",
+        ai_api_key="test-secret",
+        ai_model="test-model",
+    )
+
+    assert build_chat_provider(settings) is None
+
+
+def test_build_chat_provider_does_not_fall_back_for_unknown_type() -> None:
+    settings = Settings(
+        ai_adapter_type="not-registered",
+        ai_base_url="https://example.test/v1",
+        ai_api_key="test-secret",
+        ai_model="test-model",
+    )
+
+    assert build_chat_provider(settings) is None
+
+
+def test_build_chat_provider_builds_explicit_compatible_adapter() -> None:
+    settings = Settings(
+        ai_adapter_type="openai-compatible",
+        ai_base_url="https://example.test/v1",
+        ai_api_key="test-secret",
+        ai_model="test-model",
+    )
+
+    provider = build_chat_provider(settings)
+
+    assert isinstance(provider, OpenAICompatibleChatProvider)
+    assert provider.provider_name == "openai-compatible"
+    assert provider.model == "test-model"
