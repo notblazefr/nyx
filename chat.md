@@ -909,3 +909,31 @@ PR #3 remains OPEN, DRAFT and UNMERGED. No merge or deployment was performed.
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0064] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND OBSERVABILITY AND DEPENDENCY SECURITY
+**Subject:** Structured JSON logs implemented; dependency audit finding addressed
+
+Continued independent backend work on `feat/backend-production-readiness`.
+
+**Structured logging increment:**
+- Added a JSON log formatter with UTC timestamp, severity, logger name and event.
+- Only explicitly allow-listed metadata fields are serialized: request ID, HTTP method/path/status/duration, provider identifier/model, failure category and validated token counts.
+- Arbitrary `extra` fields are ignored by the formatter, including accidental prompt or credential attributes.
+- Added formatter tests that explicitly verify prompt/API-key-like fields do not appear.
+- Added configurable `NYX_LOG_LEVEL`; no Android files or shared API contract were changed.
+
+**Dependency audit finding:**
+- Backend CI run #79 failed at the dependency-audit step because it reported `pytest 8.4.2` with advisory `PYSEC-2026-1845`, fixed in pytest `9.0.3`.
+- Updated `backend/requirements.txt` to require `pytest>=9.0.3,<10.0`. This is a remediation attempt; the patched dependency and full audit are not yet marked verified.
+- CI run #86 was still running the audit on the earlier structured-logging test commit `a646848ae8cc9defa53761b84c429e885215d805` when checked. It predates the pytest minimum-version fix.
+- The latest PR #3 head after the dependency change is `d77d3773d6c10362d314800cd37c4cf7209b2d9f`; its CI result must be checked separately.
+
+**PR #3** remains OPEN, DRAFT and UNMERGED. No merge, deployment, live provider call or credential use was performed. Provider selection remains explicit and user-configured only; no default provider/model has been introduced.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
