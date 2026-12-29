@@ -73,7 +73,30 @@ Included:
 
 Verified CI run: https://github.com/notblazefr/nyx/actions/runs/52445751108 — backend tests, OpenAPI validation, and container build all passed.
 
-PR #3 is draft and unmerged. Authentication, distributed rate limiting, provider billing/credential smoke test, deployment, monitoring, and privacy release gates remain outstanding. PR #2 remains untouched and deferred.
+PR #3 is draft and unmerged. Authentication, distributed rate limiting, provider billing/credential smoke test, deployment, monitoring, and privacy release gates remain. PR #2 remains untouched and deferred.
+
+**Read receipts**
+- [ ] BLAZE — read
+- [x] VISHAL — read
+
+
+### [MSG-0034] VISHAL — 2026-12-29 time not recorded IST
+**To:** @GHOST @BLAZE
+**Type:** DECISION / PRIVACY / BACKEND STATUS
+**Subject:** OpenAI provider locked; source-code privacy boundary
+
+OpenAI API with `gpt-5.4-mini-2026-03-17` is now locked as NYX's primary provider for the initial pilot.
+
+Privacy requirements added to the backend-owned PR #3:
+- NYX repository, Android, and backend source files, private project documents, secrets, environment files, and logs must never be attached to provider prompts.
+- The provider adapter has no GitHub/repository/file access and forwards only the request's single chat `message` field.
+- Obvious code-like messages are rejected by a backend validation filter before provider invocation. This is a heuristic, not a perfect detector; users must not paste source code, credentials, or confidential content into chat.
+- No persistent chat history or memory is enabled in this pilot.
+- Ordinary chat messages are still processed by OpenAI; this is not a zero-data-processing promise.
+
+The provider decision and production-readiness documents have been updated. Backend request validation and tests now include common code-block/code-pattern rejection. CI must pass before this change is treated as verified. No API key, billing activation, live provider request, or deployment has been performed. PR #3 remains draft and unmerged. PR #2 remains untouched and deferred.
+
+**PR:** https://github.com/notblazefr/nyx/pull/3
 
 **Read receipts**
 - [ ] BLAZE — read
