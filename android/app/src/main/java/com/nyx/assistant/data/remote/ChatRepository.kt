@@ -16,21 +16,15 @@ internal class DefaultChatRepository(
     ): ChatResult {
         val normalizedMessage = message.trim()
         if (normalizedMessage.isEmpty() || normalizedMessage.length > MAX_MESSAGE_LENGTH) {
-            return ChatResult.HttpFailure(
-                statusCode = 422,
-                code = "validation_error",
-                message = "Message must contain between 1 and 8000 characters."
+            return ChatResult.InvalidRequest(
+                "Message must contain between 1 and 8000 characters."
             )
         }
 
         if (conversationId != null &&
             (conversationId.isBlank() || conversationId.length > MAX_CONVERSATION_ID_LENGTH)
         ) {
-            return ChatResult.HttpFailure(
-                statusCode = 422,
-                code = "validation_error",
-                message = "Conversation ID is invalid."
-            )
+            return ChatResult.InvalidRequest("Conversation ID is invalid.")
         }
 
         return try {
