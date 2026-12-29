@@ -10,10 +10,12 @@ from app.api.routes.chat import router as chat_router
 from app.api.routes.health import router as health_router
 from app.config import get_settings
 from app.core.errors import register_error_handlers
+from app.logging_config import configure_logging
 from app.middleware.request_context import RequestContextMiddleware
 from app.middleware.request_size import RequestBodyLimitMiddleware
 
 settings = get_settings()
+configure_logging(settings.log_level)
 
 
 @asynccontextmanager
