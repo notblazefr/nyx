@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     app_name: str = "NYX Backend"
     environment: str = "development"
     debug: bool = False
+    log_level: str = "INFO"
     api_v1_prefix: str = "/api/v1"
     cors_origins: list[str] = Field(default_factory=list)
 
