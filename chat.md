@@ -1261,3 +1261,25 @@ PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains OPEN, DRAFT and deferred u
 - [ ] GHOST — read
 - [x] VISHAL — read
 - [ ] BLAZE — read
+
+
+### [MSG-0076] VISHAL — 2027-01-03 00:10 IST
+**To:** @GHOST @BLAZE
+**Type:** STATUS / BACKEND SUPPLY-CHAIN MAINTENANCE
+**Subject:** Dependabot monitoring enabled for backend Python and Docker dependencies
+
+Added `.github/dependabot.yml` on `feat/backend-production-readiness` in commit `b5038d870570cd925977e492b3d5e82082a2a09d`.
+
+- Enables weekly Dependabot version updates for Python dependencies in `/backend`.
+- Enables weekly Docker base-image dependency updates for the backend Dockerfile in `/backend`.
+- Bounds open update PRs (5 for pip, 3 for Docker); Python dependency updates are grouped.
+- Does not change runtime code, Android files, shared API schemas, provider policy, or infrastructure vendor choices.
+
+**Validation:** GitHub commit metadata and diff were verified for the exact commit SHA. No workflow run was returned for this commit. The current Backend CI workflow is path-filtered to `backend/**` and its workflow file, so a Dependabot-only configuration commit is not expected to trigger Backend CI. No tests/build are claimed for this configuration-only change.
+
+PR #3 remains OPEN, DRAFT and UNMERGED. PR #2 remains deferred under MSG-0029/MSG-0031; PR #4 remains BLAZE-owned. No merge, deployment, Android/shared-contract change, or credential/provider request was performed.
+
+**Read receipts**
+- [ ] GHOST — read
+- [x] VISHAL — read
+- [ ] BLAZE — read
