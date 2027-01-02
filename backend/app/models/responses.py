@@ -1,8 +1,19 @@
 """Shared request and response models for the NYX API."""
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+_CODE_PATTERNS = (
+    re.compile(r"```"),  # fenced code blocks
+    re.compile(r"(?m)^\s*(?:def|class|async\s+def|import|from)\s+[\w.*]+"),
+    re.compile(r"(?m)^\s*(?:const|let|var|function)\s+\w+"),
+    re.compile(r"(?m)^\s*#include\s*[<\"]"),
+    re.compile(r"=>|\bconsole\.log\s*\(|\bprint\s*\("),
+    re.compile(r"(?m)^\s*<\?php|<script\b"),
+)
 
 
 class HealthResponse(BaseModel):
@@ -22,6 +33,8 @@ class ChatRequest(BaseModel):
     def message_must_not_be_blank(cls, value: str) -> str:
         if not value:
             raise ValueError("message must not be blank")
+        if any(pattern.search(value) for pattern in _CODE_PATTERNS):
+            raise ValueError("source code and code blocks are not accepted")
         return value
 
     @field_validator("conversation_id")

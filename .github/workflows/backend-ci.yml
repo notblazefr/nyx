@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/backend-foundation
+      - feat/backend-production-readiness
     paths:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"
@@ -17,7 +18,7 @@ permissions:
 
 jobs:
   backend-tests:
-    name: Backend tests and OpenAPI
+    name: Backend tests, dependency audit, OpenAPI and container build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -36,6 +37,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Audit Python dependencies
+        working-directory: backend
+        run: |
+          python -m pip install pip-audit
+          python -m pip_audit -r requirements.txt
+
       - name: Run backend test suite
         working-directory: backend
         run: python -m pytest -q
@@ -50,5 +57,68 @@ jobs:
           operation = schema["paths"]["/api/v1/chat"]["post"]
           assert operation["requestBody"]["content"]["application/json"]["schema"]["$ref"].endswith("/ChatRequest")
           assert operation["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith("/ChatResponse")
-          print("OpenAPI chat request/response schemas: OK")
+          assert "/api/v1/ready" in schema["paths"]
+          print("OpenAPI chat contract and readiness endpoint: OK")
           PY
+
+      - name: Build production container
+        working-directory: backend
+        run: docker build --pull -t nyx-backend:ci .
+
+      - name: Smoke-test production container and Docker health check
+        run: |
+          set -euo pipefail
+          container_id="$(docker run -d -p 127.0.0.1:8000:8000 nyx-backend:ci)"
+          cleanup() {
+            docker rm -f "$container_id" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          for attempt in $(seq 1 45); do
+            if python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2).read()" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          python - <<'PY'
+          import json
+          from urllib.request import urlopen
+
+          with urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3) as response:
+              assert response.status == 200
+          with urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=3) as response:
+              assert response.status == 200
+              payload = json.load(response)
+              assert payload == {
+                  "status": "ready",
+                  "service": "nyx-backend",
+                  "version": "1",
+              }
+          print("Liveness and provider-independent readiness endpoints: OK")
+          PY
+
+          runtime_user="$(docker inspect --format='{{.Config.User}}' "$container_id")"
+          test "$runtime_user" = "nyx"
+          docker exec "$container_id" test ! -e /app/.env
+          docker exec "$container_id" test ! -e /app/tests
+          echo "Production image non-root user and runtime-only contents: OK"
+
+          for attempt in $(seq 1 70); do
+            health_status="$(docker inspect --format='{{.State.Health.Status}}' "$container_id")"
+            if [ "$health_status" = "healthy" ]; then
+              echo "Production container HTTP smoke test and Docker health check: OK"
+              exit 0
+            fi
+            if [ "$health_status" = "unhealthy" ]; then
+              docker logs "$container_id"
+              echo "Docker health check reported unhealthy."
+              exit 1
+            fi
+            sleep 1
+          done
+
+          docker logs "$container_id"
+          docker inspect "$container_id"
+          echo "Timed out waiting for Docker health status."
+          exit 1
